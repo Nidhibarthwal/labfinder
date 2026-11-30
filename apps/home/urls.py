@@ -2,6 +2,7 @@ from django.urls import path
 from apps.labs.api import get_top_labs_api
 
 from .views import (
+    AboutUsView,
     HomeLabSearchAPI,
     HomeProductSearchAPI,
     HomeView,
@@ -11,6 +12,7 @@ from .views import (
 
 urlpatterns = [
     path("", HomeView.as_view(), name="home"),
+    path("about-us/", AboutUsView.as_view(), name="about-us"),
     path("search/product/", ProductSearchView.as_view(), name="search-product"),
     path("search/products/", ProductSearchView.as_view(), name="search-products-alias"),
     path("search/lab/", LabSearchView.as_view(), name="search-lab"),

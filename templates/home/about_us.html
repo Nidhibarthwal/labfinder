@@ -1,0 +1,477 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}About LabFinder360 | The Infrastructure for Accredited Lab Testing{% endblock %}
+
+{% block extra_head %}
+<meta name="description" content="LabFinder360 removes the friction between businesses that need reliable testing and accredited laboratories built to deliver it." />
+<meta property="og:title" content="About LabFinder360 | Accredited Lab Testing Marketplace" />
+<meta property="og:description" content="Discover verified NABL, BIS, and ISO/IEC 17025 laboratories, compare capabilities, and manage testing enquiries in one workspace." />
+{% endblock %}
+
+{% block extra_css %}
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'css/about.css' %}?v=9">
+{% endblock %}
+
+{% block content %}
+<main class="about-page">
+
+  <!-- 1. Hero Section -->
+  <section class="about-hero-wrap">
+    <div class="about-container about-container--wide">
+      <div class="about-hero">
+        <div class="about-hero__content">
+          <h1 class="about-hero__title">
+            <span class="about-hero__title-light">The infrastructure for</span>
+            <strong class="about-hero__title-bold">Accredited Lab</strong>
+            <strong class="about-hero__title-bold"><span class="about-hero__highlight">Testing</span>.</strong>
+          </h1>
+          <p class="about-hero__subtitle">
+            We exist to remove the friction between businesses that need reliable testing and the accredited laboratories built to deliver it &mdash; replacing cold calls and scattered PDFs with one verified marketplace.
+          </p>
+          <div class="about-hero__actions">
+            <a href="{% url 'search-lab' %}" class="about-btn about-btn--primary">Explore Accredited Labs</a>
+            <a href="{% url 'register' %}" class="about-btn about-btn--secondary">List Your Laboratory</a>
+          </div>
+        </div>
+        <div class="about-hero__media">
+          <img
+            src="{% static 'images/accredited_lab_testing.png' %}"
+            alt="Accredited laboratory testing marketplace illustration"
+            class="about-hero__img"
+            loading="eager"
+          >
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. Dark Test Categories Section -->
+  <section class="about-categories-wrap">
+    <div class="about-container about-container--wide">
+      <div class="about-categories">
+        <div class="about-categories__header">
+          <span class="about-eyebrow">WHAT YOU CAN TEST</span>
+          <h2 class="about-section-title">Search across every major test category</h2>
+          <p class="about-categories__sub">
+            Each category maps to the standards and accreditations <br>
+            that matter for it.
+          </p>
+        </div>
+
+        <div class="about-categories__grid">
+          <article class="about-cat-card">
+            <div class="about-cat-card__img-wrap">
+              <img src="{% static 'images/product_testing.png' %}" alt="Product Testing" class="about-cat-card__img" loading="lazy">
+            </div>
+            <h3 class="about-cat-card__title">Product Testing</h3>
+            <p class="about-cat-card__desc">
+              Material, mechanical, chemical and safety testing for finished goods and components.
+            </p>
+            <div class="about-cat-card__tags">
+              <span class="about-cat-card__tag">ASTM</span>
+              <span class="about-cat-card__tag">ISO</span>
+              <span class="about-cat-card__tag">BIS</span>
+            </div>
+          </article>
+
+          <article class="about-cat-card">
+            <div class="about-cat-card__img-wrap">
+              <img src="{% static 'images/calibration.png' %}" alt="Calibration" class="about-cat-card__img" loading="lazy">
+            </div>
+            <h3 class="about-cat-card__title">Calibration</h3>
+            <p class="about-cat-card__desc">
+              Instrument and equipment calibration with traceable certificates and scheduled recalls.
+            </p>
+            <div class="about-cat-card__tags">
+              <span class="about-cat-card__tag">NABL</span>
+              <span class="about-cat-card__tag">ISO 17025</span>
+            </div>
+          </article>
+
+          <article class="about-cat-card">
+            <div class="about-cat-card__img-wrap">
+              <img src="{% static 'images/pharma_and_clinical.png' %}" alt="Pharma & Clinical" class="about-cat-card__img" loading="lazy">
+            </div>
+            <h3 class="about-cat-card__title">Pharma &amp; Clinical</h3>
+            <p class="about-cat-card__desc">
+              Analytical, microbiological and clinical diagnostic testing under pharmacopeial standards.
+            </p>
+            <div class="about-cat-card__tags">
+              <span class="about-cat-card__tag">Pharmacopeia</span>
+              <span class="about-cat-card__tag">ISO 15189</span>
+            </div>
+          </article>
+
+          <article class="about-cat-card">
+            <div class="about-cat-card__img-wrap">
+              <img src="{% static 'images/environmental.png' %}" alt="Environmental" class="about-cat-card__img" loading="lazy">
+            </div>
+            <h3 class="about-cat-card__title">Environmental</h3>
+            <p class="about-cat-card__desc">
+              Water, air, soil and emissions testing for compliance and site monitoring.
+            </p>
+            <div class="about-cat-card__tags">
+              <span class="about-cat-card__tag">CPCB</span>
+              <span class="about-cat-card__tag">ISO 17025</span>
+            </div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Built For Both Sides of Testing -->
+  <section class="about-journey">
+    <div class="about-container">
+      <div class="about-journey__header">
+        <span class="about-eyebrow">BUILT FOR BOTH SIDES OF TESTING</span>
+        <h2 class="about-section-title">One platform. Two sides of the laboratory journey.</h2>
+      </div>
+
+      <div class="about-journey__grid">
+        <article class="about-journey-card">
+          <div class="about-journey-card__media">
+            <img src="{% static 'images/businesses_and_buyers.png' %}" alt="For businesses and buyers" class="about-journey-card__img" loading="lazy">
+          </div>
+          <div class="about-journey-card__body">
+            <h3 class="about-journey-card__title">For businesses &amp; buyers</h3>
+            <p class="about-journey-card__desc">
+              Find suitable testing partners faster, understand their services, and manage your testing enquiry journey with greater clarity.
+            </p>
+            <ul class="about-checklist">
+              <li><span class="about-checklist__icon">&#10003;</span> Discover relevant testing laboratories</li>
+              <li><span class="about-checklist__icon">&#10003;</span> Compare services and capabilities</li>
+              <li><span class="about-checklist__icon">&#10003;</span> Submit enquiries and track progress</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="about-journey-card">
+          <div class="about-journey-card__media">
+            <img src="{% static 'images/testing_laboratories.png' %}" alt="For testing laboratories" class="about-journey-card__img" loading="lazy">
+          </div>
+          <div class="about-journey-card__body">
+            <h3 class="about-journey-card__title">For testing laboratories</h3>
+            <p class="about-journey-card__desc">
+              Build a stronger digital presence, showcase your capabilities, and reach businesses actively looking for testing services.
+            </p>
+            <ul class="about-checklist">
+              <li><span class="about-checklist__icon">&#10003;</span> Create a professional laboratory profile</li>
+              <li><span class="about-checklist__icon">&#10003;</span> Showcase services and capabilities</li>
+              <li><span class="about-checklist__icon">&#10003;</span> Attract relevant business enquiries</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <div class="about-trust-strip">
+        <span class="about-trust-strip__item">
+          <svg class="about-trust-strip__svg" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path class="badge-shape" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" stroke="currentColor" stroke-width="1.8"/>
+            <path class="badge-check" d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Accreditation
+        </span>
+        <span class="about-trust-strip__item">
+          <svg class="about-trust-strip__svg" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path class="badge-shape" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" stroke="currentColor" stroke-width="1.8"/>
+            <path class="badge-check" d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          ISO/IEC 17025
+        </span>
+        <span class="about-trust-strip__item">
+          <svg class="about-trust-strip__svg" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path class="badge-shape" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" stroke="currentColor" stroke-width="1.8"/>
+            <path class="badge-check" d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          ISO 15189
+        </span>
+        <span class="about-trust-strip__item">
+          <svg class="about-trust-strip__svg" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path class="badge-shape" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" stroke="currentColor" stroke-width="1.8"/>
+            <path class="badge-check" d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Quality Assurance
+        </span>
+        <span class="about-trust-strip__item">
+          <svg class="about-trust-strip__svg" width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path class="badge-shape" d="M3.85 8.62a4 4 0 0 1 4.78-4.77 4 4 0 0 1 6.74 0 4 4 0 0 1 4.78 4.78 4 4 0 0 1 0 6.74 4 4 0 0 1-4.77 4.78 4 4 0 0 1-6.75 0 4 4 0 0 1-4.78-4.77 4 4 0 0 1 0-6.76Z" stroke="currentColor" stroke-width="1.8"/>
+            <path class="badge-check" d="m9 12 2 2 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          GLP Compliant
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Lab Profiles Section -->
+  <section class="about-profiles">
+    <div class="about-container">
+      <div class="about-profiles__grid">
+        <div>
+          <span class="about-eyebrow">LAB PROFILES</span>
+          <h2 class="about-section-title">See what you need before you reach out</h2>
+
+          <div class="about-profiles__list">
+            <div class="about-profile-feature">
+              <span class="about-profile-feature__icon about-profile-feature__icon--green">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  <path d="m9 12 2 2 4-4"></path>
+                </svg>
+              </span>
+              <div>
+                <h3 class="about-profile-feature__title">Accreditation, up front</h3>
+                <p class="about-profile-feature__desc">
+                  Every profile shows scope of accreditation and tested categories &mdash; not just a certificate badge.
+                </p>
+              </div>
+            </div>
+
+            <div class="about-profile-feature">
+              <span class="about-profile-feature__icon about-profile-feature__icon--amber">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <polyline points="12 7 12 12 15 14"></polyline>
+                </svg>
+              </span>
+              <div>
+                <h3 class="about-profile-feature__title">Real turnaround times</h3>
+                <p class="about-profile-feature__desc">
+                  TAT is shown per lab, so you can compare speed alongside price before you commit.
+                </p>
+              </div>
+            </div>
+
+            <div class="about-profile-feature">
+              <span class="about-profile-feature__icon about-profile-feature__icon--blue">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2L12 3z"></path>
+                </svg>
+              </span>
+              <div>
+                <h3 class="about-profile-feature__title">Full details once signed in</h3>
+                <p class="about-profile-feature__desc">
+                  Address, direct contact and published price lists unlock after sign-in &mdash; public profiles stay high-level.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="about-profile-mockup-wrap">
+          <img
+            src="{% static 'images/before_reach_out.png' %}"
+            alt="See what you need before you reach out"
+            class="about-profile-mockup-img"
+            loading="lazy">
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Four Steps Workflow Section -->
+  <section class="about-workflow">
+    <div class="about-container">
+      <div class="about-workflow__header">
+        <span class="about-eyebrow">ONE DASHBOARD, EVERY LAB</span>
+        <h2 class="about-section-title">From search to signed report, in four steps</h2>
+      </div>
+
+      <div class="about-workflow__stage">
+        <img
+          src="{% static 'images/search_to_sign_reports.png' %}"
+          alt="Four-step laboratory workflow illustration"
+          class="about-workflow__img"
+          loading="lazy"
+        >
+      </div>
+
+      <div class="about-steps-grid" id="aboutStepsGrid">
+        <article class="about-step-card" data-step="0">
+          <div class="about-step-card__icon">
+            <svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="4" y="4" width="28" height="28" rx="10"></rect>
+              <polygon points="14.5,14.5 23.5,12.5 21.5,21.5 12.5,23.5"></polygon>
+            </svg>
+          </div>
+          <h3 class="about-step-card__title">Discover</h3>
+          <p class="about-step-card__desc">
+            Search for laboratories based on testing requirements, services, industries, and location.
+          </p>
+        </article>
+
+        <article class="about-step-card" data-step="1">
+          <div class="about-step-card__icon">
+            <svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 6h16a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5h-5.5L15 31.5V26h-5a5 5 0 0 1-5-5V11a5 5 0 0 1 5-5z"></path>
+              <path d="M15.2 13.8a3 3 0 0 1 5.6 1.2c0 1.8-2.8 2.4-2.8 4"></path>
+              <circle cx="18" cy="22.3" r="0.9" fill="currentColor" stroke="none"></circle>
+            </svg>
+          </div>
+          <h3 class="about-step-card__title">Enquire</h3>
+          <p class="about-step-card__desc">
+            Review lab information and send an enquiry to discuss your testing needs and requirements.
+          </p>
+        </article>
+
+        <article class="about-step-card" data-step="2">
+          <div class="about-step-card__icon">
+            <svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 4a14 14 0 1 1-14 14"></path>
+              <path d="M6.2 11.2a14.2 14.2 0 0 1 2.2-2.8"></path>
+              <path d="M11.6 5.6a14 14 0 0 1 2.6-1.1"></path>
+              <path d="M13 18.2l3.5 3.5L23.8 14.4"></path>
+            </svg>
+          </div>
+          <h3 class="about-step-card__title">Test &amp; track</h3>
+          <p class="about-step-card__desc">
+            Coordinate the testing engagement and keep track of sample or service progress.
+          </p>
+        </article>
+
+        <article class="about-step-card" data-step="3">
+          <div class="about-step-card__icon">
+            <svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M29 19v6a5 5 0 0 1-5 5H11a5 5 0 0 1-5-5V12a5 5 0 0 1 5-5h6"></path>
+              <path d="M25.5 6.5a2.6 2.6 0 0 1 3.7 3.7L18.5 20.9l-4.8 1.1 1.1-4.8L25.5 6.5z"></path>
+            </svg>
+          </div>
+          <h3 class="about-step-card__title">Get reports</h3>
+          <p class="about-step-card__desc">
+            Access and organise test reports and other relevant testing documentation.
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Testimonials Section -->
+  <section class="about-testimonials">
+    <div class="about-container">
+      <div class="about-testimonials__header">
+        <span class="about-eyebrow">TRUSTED BY QUALITY TEAMS</span>
+        <h2 class="about-section-title">Built for real industrial workflows</h2>
+      </div>
+
+      <div class="about-testimonials__viewport" id="aboutReviewsViewport">
+        <div class="about-testimonials__track" id="aboutReviewsTrack">
+          {% if reviews %}
+            {% for review in reviews %}
+            <article class="about-testimonial-card">
+              <div class="about-testimonial-card__stars">{{ review.stars }}</div>
+              <p class="about-testimonial-card__quote">&ldquo;{{ review.quote }}&rdquo;</p>
+              <div class="about-testimonial-card__author">{{ review.author }}</div>
+              <div class="about-testimonial-card__role">
+                {% if review.lab_url %}
+                  <a href="{{ review.lab_url }}" style="color: inherit; text-decoration: none;">{{ review.role }}</a>
+                {% else %}
+                  {{ review.role }}
+                {% endif %}
+              </div>
+            </article>
+            {% endfor %}
+          {% else %}
+            <article class="about-testimonial-card">
+              <div class="about-testimonial-card__stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+              <p class="about-testimonial-card__quote">
+                &ldquo;We used to spend two days calling labs just to verify if they covered ASTM D638 on woven sacks. On LabFinder360 we compared three NABL labs and booked in 20 minutes.&rdquo;
+              </p>
+              <div class="about-testimonial-card__author">Rahul Mehta</div>
+              <div class="about-testimonial-card__role">Quality Manager &middot; Apex Packaging Pvt. Ltd.</div>
+            </article>
+
+            <article class="about-testimonial-card">
+              <div class="about-testimonial-card__stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+              <p class="about-testimonial-card__quote">
+                &ldquo;Having our full NABL scope indexed online brought us 14 new industrial clients in the first quarter &mdash; with exact standards specified before we even pick up the phone.&rdquo;
+              </p>
+              <div class="about-testimonial-card__author">Nishant T.</div>
+              <div class="about-testimonial-card__role">Lab Director &middot; Meridian Analytical Labs</div>
+            </article>
+
+            <article class="about-testimonial-card">
+              <div class="about-testimonial-card__stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+              <p class="about-testimonial-card__quote">
+                &ldquo;Audit-ready PDF reports, verified certificates, and escrow protection made our export compliance cycle noticeably smoother.&rdquo;
+              </p>
+              <div class="about-testimonial-card__author">Devendra Patel</div>
+              <div class="about-testimonial-card__role">Operations Head &middot; Patel Agro Exports</div>
+            </article>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Bottom CTA Banner -->
+  <section class="about-cta-wrap">
+    <div class="about-container">
+      <div class="about-cta">
+        <h2 class="about-cta__title">Ready to find your lab or grow yours?</h2>
+        <p class="about-cta__sub">
+          Join thousands of manufacturers, exporters, and accredited laboratories streamlining testing on LabFinder360.
+        </p>
+        <div class="about-cta__actions">
+          <a href="{% url 'search-lab' %}" class="about-btn about-btn--yellow">Find an Accredited Lab</a>
+          <a href="{% url 'register' %}" class="about-btn about-btn--secondary">List Your Laboratory</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var cards = document.querySelectorAll("#aboutStepsGrid .about-step-card");
+  cards.forEach(function (card) {
+    card.addEventListener("click", function () {
+      cards.forEach(function (c) { c.classList.remove("about-step-card--active"); });
+      card.classList.add("about-step-card--active");
+    });
+  });
+
+  // Auto-sliding laboratory reviews carousel
+  var viewport = document.getElementById("aboutReviewsViewport");
+  var track = document.getElementById("aboutReviewsTrack");
+  if (viewport && track) {
+    var items = track.querySelectorAll(".about-testimonial-card");
+    if (items.length > 1) {
+      var currentIdx = 0;
+      var paused = false;
+
+      function getVisibleCount() {
+        if (window.innerWidth <= 640) return 1;
+        if (window.innerWidth <= 1024) return 2;
+        return 3;
+      }
+
+      function slideNext() {
+        if (paused) return;
+        var visible = getVisibleCount();
+        var maxIdx = Math.max(0, items.length - visible);
+        if (maxIdx === 0) return;
+        currentIdx = currentIdx >= maxIdx ? 0 : currentIdx + 1;
+        var cardWidth = items[0].getBoundingClientRect().width;
+        var gap = 20;
+        track.style.transform = "translateX(-" + (currentIdx * (cardWidth + gap)) + "px)";
+      }
+
+      viewport.addEventListener("mouseenter", function () { paused = true; });
+      viewport.addEventListener("mouseleave", function () { paused = false; });
+      window.addEventListener("resize", function () {
+        currentIdx = 0;
+        track.style.transform = "translateX(0px)";
+      });
+
+      setInterval(slideNext, 3500);
+    }
+  }
+});
+</script>
+{% endblock %}

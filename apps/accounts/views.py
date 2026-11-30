@@ -1922,8 +1922,7 @@ class ClaimLabs(View):
         user.save()
 
         # Extract post data (JSON or Form POST)
-        data = {}
-        if request.content_type == "application/json" or request.body:
+        if request.content_type == "application/json":
             try:
                 data = json.loads(request.body)
             except (json.JSONDecodeError, UnicodeDecodeError):
@@ -1932,6 +1931,7 @@ class ClaimLabs(View):
             data = request.POST.dict()
 
         branches = Branch.objects.filter(contact_email__iexact=email)
+        claimed_branches = []
 
         for branch in branches:
             action = data.get(f"action_{branch.id}") or data.get(str(branch.id))
@@ -1941,6 +1941,7 @@ class ClaimLabs(View):
                 if not branch.user and not Branch.objects.filter(user=user).exclude(id=branch.id).exists():
                     branch.user = user
                 branch.save()
+                claimed_branches.append(branch)
             elif action == "unlink":
                 branch.status = 'unclaimed'
                 branch.contact_email = None
@@ -1951,6 +1952,13 @@ class ClaimLabs(View):
                 if not branch.user and not Branch.objects.filter(user=user).exclude(id=branch.id).exists():
                     branch.user = user
                 branch.save()
+
+        # Send Verified Lab Badge email (with badge image & embed code) for each claimed facility
+        for claimed_branch in claimed_branches:
+            try:
+                send_registration_success_email(claimed_branch, email=email)
+            except Exception:
+                logger.exception("Failed to send verified badge email to %s for branch %s", email, claimed_branch.pk)
 
         has_approved = None
         has_claimed = None

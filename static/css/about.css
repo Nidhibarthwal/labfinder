@@ -1,0 +1,856 @@
+/* ==========================================================================
+   About LabFinder360 Page (figma-screens/About Page.png)
+   ========================================================================== */
+
+.about-page {
+  background: #ffffff;
+  color: #0f172a;
+  font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  padding-bottom: 64px;
+}
+
+.about-container {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.about-container--wide {
+  max-width: 1410px;
+}
+
+.about-eyebrow {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+  text-transform: uppercase;
+  color: #0b5e54;
+  margin-bottom: 10px;
+}
+
+.about-section-title {
+  margin: 0 0 12px 0;
+  font-family: "Manrope", sans-serif;
+  font-weight: 700;
+  font-style: normal;
+  font-size: 38px;
+  line-height: 45.6px;
+  letter-spacing: 0px;
+  vertical-align: middle;
+  color: var(--primary-black, #0C4242);
+}
+
+/* ── 1. Hero Banner ─────────────────────────────────────────────────────── */
+.about-hero-wrap {
+  padding: 24px 0 36px;
+}
+
+.about-hero {
+  background: #f3f3f3;
+  border-radius: 24px;
+  padding: 64px 0 64px 80px;
+  min-height: 520px;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.15fr);
+  gap: 24px;
+  align-items: center;
+  overflow: hidden;
+}
+
+.about-hero__content {
+  padding-bottom: 0;
+}
+
+.about-hero__title {
+  margin: 0 0 24px 0;
+  font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color: #0f2320;
+}
+
+.about-hero__title-light {
+  display: block;
+  font-size: 48px;
+  line-height: 1.18;
+  font-weight: 300;
+  letter-spacing: -0.8px;
+  color: #0f2320;
+  margin-bottom: 4px;
+}
+
+.about-hero__title-bold {
+  display: block;
+  font-size: 64px;
+  line-height: 1.08;
+  font-weight: 800;
+  letter-spacing: -1.4px;
+  color: #0f2320;
+}
+
+.about-hero__highlight {
+  position: relative;
+  display: inline-block;
+  z-index: 1;
+}
+
+.about-hero__highlight::after {
+  content: "";
+  position: absolute;
+  left: -2px;
+  right: -4px;
+  bottom: 5px;
+  height: 15px;
+  background: #f7e396;
+  z-index: -1;
+  border-radius: 2px;
+}
+
+.about-hero__subtitle {
+  margin: 0 0 32px 0;
+  font-size: 15px;
+  line-height: 1.65;
+  font-weight: 400;
+  color: #6b7280;
+  max-width: 500px;
+}
+
+.about-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.about-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 26px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  cursor: pointer;
+}
+
+.about-btn--primary {
+  background: #0b4a43;
+  color: #ffffff;
+  border: 1px solid #0b4a43;
+}
+
+.about-btn--primary:hover {
+  background: #083933;
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.about-btn--secondary {
+  background: #ffffff;
+  color: #0f2320;
+  border: 1px solid #e2e8f0;
+}
+
+.about-btn--secondary:hover {
+  background: #f8fafc;
+  color: #0f2320;
+  transform: translateY(-1px);
+}
+
+.about-btn--yellow {
+  background: #f5c518;
+  color: #0f2320;
+  border: 1px solid #f5c518;
+}
+
+.about-btn--yellow:hover {
+  background: #e5b710;
+  color: #0f2320;
+  transform: translateY(-1px);
+}
+
+.about-hero__media {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.about-hero__img {
+  width: 100%;
+  max-width: 740px;
+  height: auto;
+  display: block;
+}
+
+/* ── 2. Dark Categories Section ─────────────────────────────────────────── */
+.about-categories-wrap {
+  padding: 12px 0 80px;
+}
+
+.about-categories {
+  background: #141217;
+  border-radius: 24px;
+  padding: 72px 84px 80px;
+  color: #ffffff;
+}
+
+.about-categories__header {
+  text-align: center;
+  max-width: 580px;
+  margin: 0 auto 48px;
+}
+
+.about-categories__header .about-eyebrow {
+  color: #6fb94c;
+  font-size: 12px;
+}
+
+.about-categories__header .about-section-title {
+  color: #ffffff;
+  font-size: 42px;
+  line-height: 1.18;
+  font-weight: 700;
+}
+
+.about-categories__sub {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: #a1a1aa;
+}
+
+.about-categories__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.about-cat-card {
+  background: #221e29;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 28px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.about-cat-card:hover {
+  border-color: rgba(111, 185, 76, 0.45);
+  transform: translateY(-2px);
+}
+
+.about-cat-card__img-wrap {
+  height: 148px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.about-cat-card__img {
+  max-width: 100%;
+  max-height: 142px;
+  object-fit: contain;
+  display: block;
+}
+
+.about-cat-card__title {
+  margin: 0 0 10px 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.about-cat-card__desc {
+  margin: 0 0 20px 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #a1a1aa;
+  flex: 1;
+}
+
+.about-cat-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.about-cat-card__tag {
+  font-size: 11px;
+  font-weight: 600;
+  color: #d4d4d8;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  padding: 5px 12px;
+  border-radius: 999px;
+}
+
+/* ── 3. Two Sides of the Journey ────────────────────────────────────────── */
+.about-journey {
+  padding: 16px 0 80px;
+}
+
+.about-journey__header {
+  max-width: 520px;
+  margin-bottom: 32px;
+}
+
+.about-journey__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.about-journey-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 16px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.about-journey-card__media {
+  background: #f1f5f4;
+  height: 186px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 20px 24px 0;
+  overflow: hidden;
+}
+
+.about-journey-card__img {
+  max-width: 100%;
+  max-height: 166px;
+  object-fit: contain;
+  display: block;
+}
+
+.about-journey-card__body {
+  padding: 26px 28px 30px;
+}
+
+.about-journey-card__title {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.about-journey-card__desc {
+  margin: 0 0 18px 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #64748b;
+}
+
+.about-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.about-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #334155;
+}
+
+.about-checklist__icon {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #059669;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 11px;
+}
+
+.about-trust-strip {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 24px;
+  padding: 16px 20px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.about-trust-strip__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #334155;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.about-trust-strip__svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  display: block;
+  color: #475569;
+  transition: color 0.2s ease;
+}
+
+.about-trust-strip__svg .badge-shape {
+  fill: transparent;
+  transition: fill 0.2s ease, stroke 0.2s ease;
+}
+
+.about-trust-strip__svg .badge-check {
+  transition: stroke 0.2s ease;
+}
+
+.about-trust-strip__item:hover .about-trust-strip__svg {
+  color: #00a859;
+}
+
+.about-trust-strip__item:hover .about-trust-strip__svg .badge-shape {
+  fill: #00a859;
+  stroke: #00a859;
+}
+
+.about-trust-strip__item:hover .about-trust-strip__svg .badge-check {
+  stroke: #ffffff;
+}
+
+/* ── 4. Lab Profiles Split Section ──────────────────────────────────────── */
+.about-profiles {
+  padding: 16px 0 88px;
+}
+
+.about-profiles__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 56px;
+  align-items: center;
+}
+
+.about-profiles__list {
+  margin-top: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.about-profile-feature {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+
+.about-profile-feature__icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 15px;
+}
+
+.about-profile-feature__icon--green {
+  background: #ecfdf5;
+  color: #059669;
+}
+
+.about-profile-feature__icon--amber {
+  background: #fffbeb;
+  color: #d97706;
+}
+
+.about-profile-feature__icon--blue {
+  background: #eff6ff;
+  color: #2563eb;
+}
+
+.about-profile-feature__title {
+  margin: 0 0 4px 0;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.about-profile-feature__desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #64748b;
+}
+
+.about-profile-mockup-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.about-profile-mockup-img {
+  width: 100%;
+  max-width: 620px;
+  height: auto;
+  display: block;
+}
+
+.about-profile-mockup {
+  position: relative;
+  z-index: 1;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  padding: 26px 28px;
+  box-shadow: 0 18px 40px -14px rgba(15, 23, 42, 0.12);
+}
+
+.about-profile-mockup__top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.about-profile-mockup__name {
+  margin: 0 0 2px 0;
+  font-size: 18px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.about-profile-mockup__city {
+  font-size: 12.5px;
+  color: #64748b;
+}
+
+.about-profile-mockup__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #059669;
+  background: #ecfdf5;
+  padding: 5px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.about-profile-mockup__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.about-profile-mockup__tag {
+  font-size: 11px;
+  font-weight: 700;
+  color: #0369a1;
+  background: #f0f9ff;
+  border: 1px solid #e0f2fe;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+
+.about-profile-mockup__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 20px;
+  padding: 16px 0;
+  border-top: 1px solid #f1f5f9;
+  border-bottom: 1px solid #f1f5f9;
+  margin-bottom: 18px;
+}
+
+.about-profile-mockup__stat-label {
+  font-size: 11px;
+  color: #94a3b8;
+  margin-bottom: 3px;
+}
+
+.about-profile-mockup__stat-val {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.about-profile-mockup__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.about-profile-mockup__actions .about-btn--secondary {
+  border-color: #93c5fd;
+  color: #0f2320;
+}
+
+.about-profile-mockup__actions .about-btn--yellow {
+  background: #d9a543;
+  border-color: #d9a543;
+  color: #ffffff;
+}
+
+.about-profile-mockup__actions .about-btn--yellow:hover {
+  background: #c59336;
+  color: #ffffff;
+}
+
+/* ── 5. Four Steps Workflow Section ─────────────────────────────────────── */
+.about-workflow {
+  padding: 16px 0 88px;
+}
+
+.about-workflow__header {
+  max-width: 600px;
+  margin-bottom: 28px;
+}
+
+.about-workflow__stage {
+  background: #f8fafc;
+  border: 1px solid #f1f5f9;
+  border-radius: 20px;
+  padding: 28px 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 24px;
+}
+
+.about-workflow__img {
+  width: 100%;
+  max-width: 960px;
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.about-steps-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.about-step-card {
+  background: #fafafa;
+  border: 1.5px solid transparent;
+  border-radius: 16px;
+  padding: 26px 24px 28px;
+  transition: border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+  cursor: pointer;
+}
+
+.about-step-card--active,
+.about-step-card:hover {
+  background: #ffffff;
+  border-color: #0d79b5;
+  box-shadow: 0 8px 20px -10px rgba(13, 121, 181, 0.22);
+}
+
+.about-step-card__icon {
+  width: 36px;
+  height: 36px;
+  background: transparent;
+  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+  color: #6b7280;
+  transition: color 0.2s ease;
+}
+
+.about-step-card__icon svg {
+  width: 36px;
+  height: 36px;
+  display: block;
+  stroke: currentColor;
+  transition: stroke 0.2s ease;
+}
+
+.about-step-card:hover .about-step-card__icon,
+.about-step-card--active .about-step-card__icon {
+  color: #0d79b5;
+}
+
+.about-step-card__title {
+  margin: 0 0 8px 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: #007c63;
+  transition: color 0.2s ease;
+}
+
+.about-step-card:hover .about-step-card__title,
+.about-step-card--active .about-step-card__title {
+  color: #0d79b5;
+}
+
+.about-step-card__desc {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #475569;
+}
+
+/* ── 6. Testimonials ────────────────────────────────────────────────────── */
+.about-testimonials {
+  padding: 12px 0 56px;
+}
+
+.about-testimonials__header {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.about-testimonials__viewport {
+  overflow: hidden;
+  width: 100%;
+}
+
+.about-testimonials__track {
+  display: flex;
+  gap: 20px;
+  transition: transform 0.6s cubic-bezier(0.25, 0.8, 0.25, 1);
+  will-change: transform;
+}
+
+.about-testimonial-card {
+  flex: 0 0 calc((100% - 40px) / 3);
+  box-sizing: border-box;
+  background: #f8fafc;
+  border: 1px solid #f1f5f9;
+  border-radius: 14px;
+  padding: 24px 24px 22px;
+  display: flex;
+  flex-direction: column;
+}
+
+.about-testimonial-card__stars {
+  color: #f59e0b;
+  font-size: 13px;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+
+.about-testimonial-card__quote {
+  margin: 0 0 20px 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: #334155;
+  flex: 1;
+}
+
+.about-testimonial-card__author {
+  font-size: 13px;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 2px;
+}
+
+.about-testimonial-card__role {
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+/* ── 7. Bottom CTA Banner ───────────────────────────────────────────────── */
+.about-cta-wrap {
+  padding: 8px 0 24px;
+}
+
+.about-cta {
+  background: #f5f2eb;
+  border-radius: 18px;
+  padding: 52px 32px;
+  text-align: center;
+}
+
+.about-cta__title {
+  margin: 0 0 10px 0;
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -0.4px;
+  color: #0f172a;
+}
+
+.about-cta__sub {
+  margin: 0 auto 26px;
+  max-width: 500px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #64748b;
+}
+
+.about-cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+/* ── Responsive ─────────────────────────────────────────────────────────── */
+@media (max-width: 1024px) {
+  .about-hero {
+    grid-template-columns: 1fr;
+    padding: 36px 32px 0;
+  }
+  .about-hero__content {
+    padding-bottom: 12px;
+  }
+  .about-hero__media {
+    justify-content: center;
+  }
+  .about-categories__grid,
+  .about-steps-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .about-profiles__grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .about-testimonial-card {
+    flex: 0 0 calc((100% - 20px) / 2);
+  }
+}
+
+@media (max-width: 640px) {
+  .about-testimonial-card {
+    flex: 0 0 100%;
+  }
+  .about-hero__title-light {
+    font-size: 30px;
+  }
+  .about-hero__title-bold {
+    font-size: 40px;
+  }
+  .about-section-title {
+    font-size: 28px;
+  }
+  .about-categories {
+    padding: 40px 20px 36px;
+  }
+  .about-categories__grid,
+  .about-journey__grid,
+  .about-steps-grid {
+    grid-template-columns: 1fr;
+  }
+}
