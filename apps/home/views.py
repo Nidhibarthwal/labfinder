@@ -649,30 +649,41 @@ class HomeLabSearchAPI(View):
 
 class AboutUsView(View):
     """
-    Renders the About LabFinder360 page with actual approved laboratory reviews
-    for the auto-sliding reviews carousel.
+    Renders the About LabFinder360 page with actual approved reviews of the
+    currently logged-in laboratory for the auto-sliding reviews carousel.
     """
     def get(self, request, *args, **kwargs):
         from apps.enquiries.models import LabReview
 
-        db_reviews = (
-            LabReview.objects.filter(is_approved=True, is_hidden_by_lab=False)
-            .exclude(summary__isnull=True)
-            .exclude(summary__exact="")
-            .select_related("lab", "user")
-            .order_by("-overall_rating", "-created_at")[:12]
+        reviews = []
+        current_branch = (
+            getattr(request.user, "lab_user", None)
+            if request.user.is_authenticated
+            else None
         )
 
-        reviews = []
-        for r in db_reviews:
-            rating_int = max(1, min(5, int(round(float(r.overall_rating or 5)))))
-            reviews.append({
-                "stars": "★" * rating_int + "☆" * (5 - rating_int),
-                "quote": r.summary.strip(),
-                "author": r.display_name,
-                "role": r.lab.lab_name if r.lab and r.lab.lab_name else "Verified LabFinder360 Partner",
-                "lab_url": r.lab.get_absolute_url() if r.lab else "",
-            })
+        if current_branch is not None:
+            db_reviews = (
+                LabReview.objects.filter(
+                    lab=current_branch,
+                    is_approved=True,
+                    is_hidden_by_lab=False,
+                )
+                .exclude(summary__isnull=True)
+                .exclude(summary__exact="")
+                .select_related("lab", "user")
+                .order_by("-overall_rating", "-created_at")[:12]
+            )
+
+            for r in db_reviews:
+                rating_int = max(1, min(5, int(round(float(r.overall_rating or 5)))))
+                reviews.append({
+                    "stars": "★" * rating_int + "☆" * (5 - rating_int),
+                    "quote": r.summary.strip(),
+                    "author": r.display_name,
+                    "role": r.lab.lab_name if r.lab and r.lab.lab_name else "Verified LabFinder360 Partner",
+                    "lab_url": r.lab.get_absolute_url() if r.lab else "",
+                })
 
         return render(request, "home/about_us.html", {"reviews": reviews})
 
