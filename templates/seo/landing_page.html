@@ -33,366 +33,796 @@
 {% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/search-results.css' %}">
-<style>
-  .seo-landing-container {
-    max-width: 1240px;
-    margin: 0 auto;
-    padding: 24px 20px 60px;
-  }
-  .seo-breadcrumb {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 13px;
-    color: #64748b;
-    margin-bottom: 20px;
-    flex-wrap: wrap;
-  }
-  .seo-breadcrumb a {
-    color: #0c769e;
-    text-decoration: none;
-  }
-  .seo-breadcrumb a:hover {
-    text-decoration: underline;
-  }
-  .seo-hero {
-    background: linear-gradient(135deg, #f0fdf4 0%, #f0f9ff 100%);
-    border: 1px solid #e0f2fe;
-    border-radius: 16px;
-    padding: 36px 32px;
-    margin-bottom: 32px;
-  }
-  .seo-hero__badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.6px;
-    color: #0369a1;
-    background: #e0f2fe;
-    padding: 4px 12px;
-    border-radius: 9999px;
-    margin-bottom: 12px;
-  }
-  .seo-hero h1 {
-    font-size: 32px;
-    font-weight: 800;
-    color: #0f172a;
-    line-height: 1.25;
-    margin-bottom: 12px;
-  }
-  .seo-hero p {
-    font-size: 15px;
-    color: #475569;
-    line-height: 1.6;
-    max-width: 900px;
-    margin-bottom: 20px;
-  }
-  .seo-hero__tags {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  .seo-hero__pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    color: #1e293b;
-    background: #ffffff;
-    border: 1px solid #cbd5e1;
-    padding: 6px 14px;
-    border-radius: 20px;
-  }
-  .seo-hero__pill svg {
-    color: #10b981;
-  }
-
-  /* Grid & Cards */
-  .seo-section-title {
-    font-size: 22px;
-    font-weight: 700;
-    color: #0f172a;
-    margin-bottom: 20px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-  }
-  .seo-section-title small {
-    font-size: 14px;
-    font-weight: 500;
-    color: #64748b;
-  }
-
-  /* FAQ Accordion */
-  .seo-faq-section {
-    margin-top: 48px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    padding: 32px;
-  }
-  .seo-faq-item {
-    border-bottom: 1px solid #f1f5f9;
-    padding: 16px 0;
-  }
-  .seo-faq-item:last-child {
-    border-bottom: none;
-  }
-  .seo-faq-question {
-    font-size: 16px;
-    font-weight: 600;
-    color: #0f172a;
-    margin-bottom: 8px;
-  }
-  .seo-faq-answer {
-    font-size: 14px;
-    color: #475569;
-    line-height: 1.6;
-  }
-
-  /* Internal Linking Grid */
-  .seo-linking-section {
-    margin-top: 48px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 16px;
-    padding: 32px;
-  }
-  .seo-linking-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-    gap: 12px;
-    margin-top: 16px;
-  }
-  .seo-link-chip {
-    display: block;
-    padding: 10px 14px;
-    background: #ffffff;
-    border: 1px solid #e2e8f0;
-    border-radius: 8px;
-    color: #0f172a;
-    text-decoration: none;
-    font-size: 13px;
-    font-weight: 500;
-    transition: all 0.15s ease;
-  }
-  .seo-link-chip:hover {
-    border-color: #0c769e;
-    color: #0c769e;
-    background: #f0f9ff;
-    transform: translateY(-1px);
-  }
-
-  /* CTA banner */
-  .seo-cta-banner {
-    margin-top: 48px;
-    background: linear-gradient(135deg, #0c769e 0%, #0369a1 100%);
-    border-radius: 16px;
-    padding: 36px 32px;
-    color: #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 24px;
-    flex-wrap: wrap;
-  }
-  .seo-cta-banner h3 {
-    font-size: 24px;
-    font-weight: 700;
-    margin-bottom: 8px;
-  }
-  .seo-cta-banner p {
-    font-size: 14px;
-    color: #e0f2fe;
-    max-width: 600px;
-    margin: 0;
-  }
-  .seo-cta-btn {
-    display: inline-block;
-    background: #ffde11;
-    color: #0f172a;
-    font-weight: 700;
-    font-size: 14px;
-    padding: 12px 28px;
-    border-radius: 8px;
-    text-decoration: none;
-    transition: background 0.15s ease;
-  }
-  .seo-cta-btn:hover {
-    background: #fde047;
-  }
-</style>
+  <link rel="stylesheet" href="{% static 'css/seo-landing.css' %}?v=2">
 {% endblock %}
 
 {% block content %}
-<main class="seo-landing-container">
-  <!-- Breadcrumbs -->
-  <nav class="seo-breadcrumb" aria-label="Breadcrumb">
-    <a href="/">Home</a>
-    <span>&rsaquo;</span>
-    <a href="{% url 'home-lab-search' %}?q={{ city|urlencode }}">Testing Labs in {{ city }}</a>
-    <span>&rsaquo;</span>
-    <span aria-current="page">{{ page.h1_heading }}</span>
-  </nav>
+<main class="seo-page">
 
-  <!-- Hero Header -->
-  <header class="seo-hero">
-    <div class="seo-hero__badge">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-      Verified Directory &bull; {{ city }}
-    </div>
-    <h1>{{ page.h1_heading }}</h1>
-    <p>{{ page.intro_content }}</p>
+  <!-- 1. Hero Band + Filter Pills -->
+  <section class="seo-hero-band">
+    <div class="seo-container">
+      <div class="seo-hero-grid">
+        <div>
+          <nav class="seo-breadcrumb" aria-label="Breadcrumb">
+            <a href="/">HOME</a>
+            <span class="seo-breadcrumb__sep">&rsaquo;</span>
+            <a href="{% url 'search-lab' %}">TESTING LABS</a>
+            <span class="seo-breadcrumb__sep">&rsaquo;</span>
+            <span>INDIA</span>
+            <span class="seo-breadcrumb__sep">&rsaquo;</span>
+            <span class="seo-breadcrumb__current" aria-current="page">{{ city|upper }}</span>
+          </nav>
 
-    <div class="seo-hero__tags">
-      <div class="seo-hero__pill">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-        <span><strong>{{ page.lab_count }}</strong> Labs Available</span>
-      </div>
-      <div class="seo-hero__pill">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-        <span>NABL &amp; BIS Accredited</span>
-      </div>
-      <div class="seo-hero__pill">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-        <span>Direct Quotation Access</span>
-      </div>
-    </div>
-  </header>
-
-  <!-- Curated Laboratories List -->
-  <section>
-    <div class="seo-section-title">
-      <span>Verified Testing Laboratories in {{ city }}</span>
-      <small>Showing top {{ top_labs|length }} laboratories</small>
-    </div>
-
-    {% if top_labs %}
-    <div class="lab-search-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px;">
-      {% for lab in top_labs %}
-      <article class="lab-grid-card" style="margin: 0; background: #fff; border: 1.5px solid #e2e8f0; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;">
-        <!-- Card Banner -->
-        <div class="lab-grid-card__banner lab-grid-card__banner--blue" style="height: 120px; background: #e0f2fe; position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden;">
-          {% if lab.cover_image %}
-            <img src="{{ lab.cover_image.url }}" alt="{{ lab.lab_name }}" style="width: 100%; height: 100%; object-fit: cover;" loading="lazy">
-          {% else %}
-            <div style="font-weight: 700; font-size: 18px; color: #0284c7; text-align: center; padding: 10px;">
-              {{ lab.lab_name|default:"Accredited Testing Laboratory" }}
-            </div>
-          {% endif %}
-        </div>
-
-        <!-- Card Body -->
-        <div class="lab-grid-card__body" style="padding: 16px; flex: 1; display: flex; flex-direction: column;">
-          <div class="lab-grid-card__rating" style="display: flex; align-items: center; gap: 4px; font-size: 13px; margin-bottom: 6px;">
-            <span style="color: #f59e0b;">★★★★★</span>
-            <span style="font-weight: 700; color: #0f172a;">4.9</span>
-            <span style="color: #64748b;">(Verified)</span>
-          </div>
-
-          <h2 style="font-size: 16px; font-weight: 700; color: #0f172a; margin: 0 0 6px; line-height: 1.3;">
-            <a href="{{ lab.get_absolute_url }}" style="color: inherit; text-decoration: none;">{{ lab.lab_name }}</a>
-          </h2>
-
-          <p style="font-size: 13px; color: #64748b; margin: 0 0 12px; line-height: 1.4;">
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align: middle; margin-right: 2px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
-            {{ lab.lab_city|default:city }}{% if lab.lab_state %}, {{ lab.lab_state.name }}{% endif %}
+          <h1 class="seo-hero-title">{{ page.h1_heading }}</h1>
+          <p class="seo-hero-subtitle">
+            {% if page.intro_content %}
+              {{ page.intro_content }}
+            {% else %}
+              Pick your testing goal below to highlight the best-fit NABL &amp; BIS accredited labs in {{ city }}, inspect full scopes inline, and compare side-by-side without opening ten tabs.
+            {% endif %}
           </p>
-
-          <div style="display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; margin-bottom: 16px;">
-            {% if lab.NABL_code %}
-            <span style="font-size: 11px; font-weight: 600; background: #ecfdf5; color: #059669; padding: 2px 8px; border-radius: 4px; border: 1px solid #a7f3d0;">NABL Accredited</span>
-            {% endif %}
-            {% if lab.BIS_code %}
-            <span style="font-size: 11px; font-weight: 600; background: #eff6ff; color: #2563eb; padding: 2px 8px; border-radius: 4px; border: 1px solid #bfdbfe;">BIS Approved</span>
-            {% endif %}
-            <span style="font-size: 11px; font-weight: 600; background: #f8fafc; color: #475569; padding: 2px 8px; border-radius: 4px; border: 1px solid #e2e8f0;">ISO/IEC 17025</span>
-          </div>
-
-          <!-- Actions -->
-          <div style="display: flex; gap: 8px; align-items: center; padding-top: 12px; border-top: 1px solid #f1f5f9;">
-            <a href="{{ lab.get_absolute_url }}" style="flex: 1; text-align: center; font-size: 13px; font-weight: 600; color: #0c769e; background: #f0f9ff; border: 1px solid #bae6fd; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              View Profile
-            </a>
-            <a href="{% url 'enquiry_now' %}?lab_id={{ lab.pk }}" style="flex: 1; text-align: center; font-size: 13px; font-weight: 600; color: #0f172a; background: #ffde11; border: 1px solid #facc15; padding: 8px 12px; border-radius: 6px; text-decoration: none;">
-              Request Quote
-            </a>
-          </div>
         </div>
-      </article>
-      {% endfor %}
+
+        <div class="seo-hero-art">
+          <img
+            src="{% static 'images/accredited_lab_testing.png' %}"
+            alt="{{ page.h1_heading }}"
+            loading="eager"
+          >
+        </div>
+      </div>
+
+      {% if filter_pills %}
+      <div class="seo-filter-bar" id="seoFilterBar" role="tablist" aria-label="Filter laboratories">
+        {% for pill in filter_pills %}
+        <button
+          type="button"
+          class="seo-filter-pill{% if forloop.first %} is-active{% endif %}"
+          data-filter="{{ pill.key }}"
+          role="tab"
+          aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+        >
+          {{ pill.label }}
+        </button>
+        {% endfor %}
+      </div>
+      {% endif %}
     </div>
-    {% else %}
-    <div style="background: #fff; border: 1px dashed #cbd5e1; border-radius: 12px; padding: 40px; text-align: center; color: #64748b;">
-      <p style="font-size: 16px; margin-bottom: 12px;">No specific laboratories are currently listed under this filter.</p>
-      <a href="{% url 'enquiry_now' %}" class="seo-cta-btn">Submit General Enquiry</a>
-    </div>
-    {% endif %}
   </section>
 
-  <!-- Rich FAQ Section (Renders Google FAQ Snippet content) -->
-  {% if page.faq_schema %}
-  <section class="seo-faq-section">
-    <h2 style="font-size: 20px; font-weight: 700; color: #0f172a; margin-bottom: 16px;">
-      Frequently Asked Questions &bull; {{ page.h1_heading }}
-    </h2>
-    <div>
-      {% for faq in page.faq_schema %}
-      <div class="seo-faq-item">
-        <div class="seo-faq-question">{{ faq.question }}</div>
-        <div class="seo-faq-answer">{{ faq.answer }}</div>
+  {% if labs_data %}
+  <!-- 2. Editor's Top 3 Picks -->
+  {% if editor_picks %}
+  <section class="seo-picks-section">
+    <div class="seo-container">
+      <div class="seo-picks-header">
+        <h2 class="seo-picks-eyebrow">EDITOR'S TOP {{ editor_picks|length }} PICKS IN {{ city|upper }}</h2>
+        <span class="seo-picks-hint">Click any pick to inspect full dossier &darr;</span>
       </div>
-      {% endfor %}
+
+      <div class="seo-picks-grid">
+        {% for pick in editor_picks %}
+        <button
+          type="button"
+          class="seo-pick-card{% if initial_lab and pick.id == initial_lab.id %} seo-pick-card--dark{% endif %}"
+          data-pick-lab-id="{{ pick.id }}"
+          aria-pressed="{% if initial_lab and pick.id == initial_lab.id %}true{% else %}false{% endif %}"
+        >
+          <div class="seo-pick-card__top">
+            <span class="seo-pick-badge seo-pick-badge--{{ pick.pick_theme }}">{{ pick.pick_badge }}</span>
+            <span class="seo-pick-rating">
+              <span class="seo-pick-rating__star">&#9733;</span>
+              <span>{{ pick.rating_display }}</span>
+              {% if pick.review_count > 0 %}
+                <span class="seo-pick-rating__count">({{ pick.review_count }})</span>
+              {% endif %}
+            </span>
+          </div>
+
+          <h3 class="seo-pick-card__name">{{ pick.name }}</h3>
+          <p class="seo-pick-card__meta">
+            {{ pick.short_location }}{% if pick.accred_inline %} &middot; {{ pick.accred_inline }}{% endif %}
+          </p>
+
+          <div class="seo-pick-card__footer">
+            <span class="seo-pick-card__highlight">{{ pick.pick_highlight }}</span>
+            <span class="seo-pick-card__cta">Inspect &rarr;</span>
+          </div>
+        </button>
+        {% endfor %}
+      </div>
     </div>
   </section>
   {% endif %}
 
-  <!-- Internal Linking Grid for Search Crawlers -->
-  <section class="seo-linking-section">
-    {% if other_pages_in_city %}
-    <h3 style="font-size: 17px; font-weight: 700; color: #0f172a; margin-bottom: 4px;">
-      Other Popular Testing Categories in {{ city }}
-    </h3>
-    <p style="font-size: 13px; color: #64748b; margin-bottom: 12px;">
-      Explore other certified laboratory testing disciplines available across {{ city }}.
-    </p>
-    <div class="seo-linking-grid">
-      {% for other_page in other_pages_in_city %}
-      <a href="{{ other_page.get_absolute_url }}" class="seo-link-chip">
-        {{ other_page.h1_heading }} &rarr;
-      </a>
-      {% endfor %}
-    </div>
-    {% endif %}
+  <!-- 3. Interactive Lab Explorer -->
+  <section class="seo-explorer-section" id="seoExplorerSection">
+    <div class="seo-container">
+      <div class="seo-explorer-header">
+        <div>
+          <h2 class="seo-explorer-title">Interactive Lab Explorer</h2>
+          <p class="seo-explorer-subtitle">
+            Select a lab on the left to inspect its full accreditation scope, pricing, and verified client feedback on the right.
+          </p>
+        </div>
 
-    {% if same_category_other_cities %}
-    <h3 style="font-size: 17px; font-weight: 700; color: #0f172a; margin-top: 28px; margin-bottom: 4px;">
-      {{ display_category }} Testing Laboratories in Other Cities
-    </h3>
-    <p style="font-size: 13px; color: #64748b; margin-bottom: 12px;">
-      Find accredited {{ display_category }} testing facilities across major industrial hubs.
-    </p>
-    <div class="seo-linking-grid">
-      {% for other_city_page in same_category_other_cities %}
-      <a href="{{ other_city_page.get_absolute_url }}" class="seo-link-chip">
-        {{ other_city_page.h1_heading }} &rarr;
-      </a>
-      {% endfor %}
+        <div class="seo-explorer-controls">
+          <span class="seo-explorer-count"><span id="seoShownCount">{{ labs_data|length }}</span> labs shown</span>
+          <select id="seoSortSelect" class="seo-sort-select" aria-label="Sort laboratories">
+            <option value="rank">Sort: LabFinder Rank</option>
+            <option value="rating">Sort: Highest Rated</option>
+            <option value="name">Sort: Name (A–Z)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="seo-explorer-grid">
+        <!-- Left Ranked List -->
+        <div class="seo-lab-list" id="seoLabList" role="listbox" aria-label="Ranked laboratories">
+          {% for lab in labs_data %}
+          <div
+            class="seo-lab-row{% if forloop.first %} is-selected{% endif %}"
+            data-lab-id="{{ lab.id }}"
+            role="option"
+            tabindex="0"
+            aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+          >
+            <div class="seo-lab-row__left">
+              <span class="seo-rank-box">#{{ lab.rank }}</span>
+              <div class="seo-lab-row__info">
+                <div class="seo-lab-row__title-wrap">
+                  <span class="seo-lab-row__name">{{ lab.name }}</span>
+                  {% if lab.is_verified %}
+                  <span class="seo-verified-dot" title="Verified Laboratory">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M12 2l2.39 1.84 3.01-.21 1.13 2.8 2.66 1.43-.42 2.99L22 13.5l-1.84 2.39.21 3.01-2.8 1.13-1.43 2.66-2.99-.42L10.5 22l-2.39-1.84-3.01.21-1.13-2.8-2.66-1.43.42-2.99L2 10.5l1.84-2.39-.21-3.01 2.8-1.13 1.43-2.66 2.99.42L12 2z" fill="#059669"/>
+                      <path d="m9 12 2 2 4-4" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+                    </svg>
+                  </span>
+                  {% endif %}
+                </div>
+                <div class="seo-lab-row__meta">
+                  <span class="seo-lab-row__star">&#9733;</span>
+                  <span class="seo-lab-row__rating-val">{{ lab.rating_display }}</span>
+                  <span>&middot;</span>
+                  <span>{{ lab.turnaround }}</span>
+                  <span>&middot;</span>
+                  <span>{{ lab.starting_cost }}</span>
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              class="seo-compare-btn"
+              data-compare-id="{{ lab.id }}"
+            >
+              + Compare
+            </button>
+          </div>
+          {% endfor %}
+        </div>
+
+        <!-- Right Sticky Lab Dossier Inspector Panel -->
+        {% if initial_lab %}
+        <aside class="seo-dossier" id="seoDossierPanel" aria-live="polite">
+          <div class="seo-dossier__header">
+            <div class="seo-dossier__identity">
+              <div class="seo-dossier__avatar" id="dossierAvatar">
+                {% if initial_lab.logo_url %}
+                  <img src="{{ initial_lab.logo_url }}" alt="{{ initial_lab.name }}">
+                {% else %}
+                  {{ initial_lab.initials }}
+                {% endif %}
+              </div>
+              <div style="min-width: 0;">
+                <span class="seo-dossier__rank-pill" id="dossierRankPill">
+                  RANK #{{ initial_lab.rank }} IN {{ city|upper }}
+                </span>
+                <h3 class="seo-dossier__name" id="dossierName">{{ initial_lab.name }}</h3>
+                <p class="seo-dossier__location">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                    <circle cx="12" cy="10" r="3"></circle>
+                  </svg>
+                  <span id="dossierLocation">{{ initial_lab.location_line }}</span>
+                </p>
+              </div>
+            </div>
+
+            <div class="seo-dossier__rating-box">
+              <div class="seo-dossier__rating-score">
+                <span class="star">&#9733;</span>
+                <span id="dossierRating">{{ initial_lab.rating_display }}</span>
+              </div>
+              <div class="seo-dossier__rating-sub" id="dossierReviewLabel">
+                {{ initial_lab.review_label }}
+              </div>
+            </div>
+          </div>
+
+          <p class="seo-dossier__desc" id="dossierDesc">{{ initial_lab.description }}</p>
+
+          <div class="seo-metrics-grid">
+            <div class="seo-metric-box">
+              <span class="seo-metric-box__label">TURNAROUND</span>
+              <span class="seo-metric-box__value" id="dossierTurnaround">{{ initial_lab.turnaround }}</span>
+            </div>
+            <div class="seo-metric-box">
+              <span class="seo-metric-box__label">STARTING COST</span>
+              <span class="seo-metric-box__value" id="dossierCost">{{ initial_lab.starting_cost }}</span>
+            </div>
+            <div class="seo-metric-box">
+              <span class="seo-metric-box__label">SAMPLE PICKUP</span>
+              <span class="seo-metric-box__value" id="dossierPickup">{{ initial_lab.sample_pickup }}</span>
+            </div>
+            <div class="seo-metric-box">
+              <span class="seo-metric-box__label">EXPERIENCE</span>
+              <span class="seo-metric-box__value" id="dossierExperience">{{ initial_lab.experience }}</span>
+            </div>
+          </div>
+
+          <hr class="seo-dossier__divider">
+
+          <div class="seo-scope-grid">
+            <div>
+              <h4 class="seo-scope-label">VERIFIED ACCREDITATIONS</h4>
+              <div class="seo-chip-group" id="dossierAccreds">
+                {% for acc in initial_lab.accreditations %}
+                  <span class="seo-accred-chip">{{ acc }}</span>
+                {% empty %}
+                  <span style="font-size: 12.5px; color: #94a3b8;">No accreditations listed</span>
+                {% endfor %}
+              </div>
+            </div>
+
+            <div>
+              <h4 class="seo-scope-label">POPULAR STANDARDS COVERED</h4>
+              <div class="seo-chip-group" id="dossierStandards">
+                {% for std in initial_lab.standards %}
+                  <span class="seo-std-chip">{{ std }}</span>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+
+          <div class="seo-review-box">
+            <div class="seo-highlight-pills" id="dossierHighlights">
+              {% for hl in initial_lab.highlights %}
+                <span class="seo-highlight-pill"><span class="check">&#10003;</span> {{ hl }}</span>
+              {% endfor %}
+            </div>
+            <p class="seo-review-box__quote" id="dossierQuote">&ldquo;{{ initial_lab.quote }}&rdquo;</p>
+            <div class="seo-review-box__author" id="dossierAuthor">&mdash; {{ initial_lab.quote_author }}</div>
+          </div>
+
+          <div class="seo-dossier__footer">
+            <button
+              type="button"
+              class="seo-btn-outline"
+              id="dossierCompareBtn"
+              data-compare-id="{{ initial_lab.id }}"
+            >
+              + Add to Compare
+            </button>
+
+            <div class="seo-dossier__actions">
+              <a href="{{ initial_lab.profile_url }}" class="seo-btn-outline" id="dossierProfileBtn">
+                Full Profile
+              </a>
+              <a href="{{ initial_lab.enquiry_url }}" class="seo-btn-primary" id="dossierQuoteBtn">
+                Request Quote
+              </a>
+            </div>
+          </div>
+        </aside>
+        {% endif %}
+      </div>
     </div>
-    {% endif %}
   </section>
 
-  <!-- CTA Banner -->
-  <section class="seo-cta-banner">
-    <div>
-      <h3>Looking for bulk testing quotes in {{ city }}?</h3>
-      <p>Submit your sample details once and receive verified quotations from multiple NABL-accredited laboratories.</p>
+  {% else %}
+  <!-- Empty State -->
+  <section class="seo-explorer-section">
+    <div class="seo-container">
+      <div class="seo-empty-state">
+        <p style="font-size: 16px; margin: 0 0 16px;">No specific laboratories are currently listed under this filter.</p>
+        <a href="{% url 'enquiry_now' %}" class="seo-btn-primary">Submit General Enquiry</a>
+      </div>
     </div>
-    <a href="{% url 'enquiry_now' %}" class="seo-cta-btn">Get Free Quotations</a>
   </section>
+  {% endif %}
+
+  <!-- 4. SEO FAQ & Internal Linking Sections -->
+  {% if page.faq_schema or other_pages_in_city or same_category_other_cities %}
+  <section class="seo-lower-sections">
+    <div class="seo-container">
+      {% if page.faq_schema %}
+      <div class="seo-card-section">
+        <h2 class="seo-card-section__title">Frequently Asked Questions &bull; {{ page.h1_heading }}</h2>
+        {% for faq in page.faq_schema %}
+        <div class="seo-faq-item">
+          <div class="seo-faq-q">{{ faq.question }}</div>
+          <div class="seo-faq-a">{{ faq.answer }}</div>
+        </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if other_pages_in_city or same_category_other_cities %}
+      <div class="seo-card-section">
+        {% if other_pages_in_city %}
+        <h3 class="seo-card-section__title">Other Popular Testing Categories in {{ city }}</h3>
+        <p class="seo-linking-sub">Explore other certified laboratory testing disciplines available across {{ city }}.</p>
+        <div class="seo-linking-grid">
+          {% for other_page in other_pages_in_city %}
+          <a href="{{ other_page.get_absolute_url }}" class="seo-link-chip">
+            {{ other_page.h1_heading }} &rarr;
+          </a>
+          {% endfor %}
+        </div>
+        {% endif %}
+
+        {% if same_category_other_cities %}
+        <h3 class="seo-card-section__title" style="{% if other_pages_in_city %}margin-top: 28px;{% endif %}">
+          {{ display_category }} Testing Laboratories in Other Cities
+        </h3>
+        <p class="seo-linking-sub">Find accredited {{ display_category }} testing facilities across major industrial hubs.</p>
+        <div class="seo-linking-grid">
+          {% for other_city_page in same_category_other_cities %}
+          <a href="{{ other_city_page.get_absolute_url }}" class="seo-link-chip">
+            {{ other_city_page.h1_heading }} &rarr;
+          </a>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+  </section>
+  {% endif %}
+
 </main>
+
+<!-- Floating Compare Tray -->
+<div class="seo-compare-tray" id="seoCompareTray" aria-live="polite">
+  <div class="seo-compare-tray__items" id="seoCompareTrayItems"></div>
+  <button type="button" class="seo-btn-primary" id="seoCompareOpenBtn" style="padding: 8px 16px; font-size: 12.5px;">
+    Compare Now
+  </button>
+  <button type="button" class="seo-compare-tray__clear" id="seoCompareClearBtn">Clear</button>
+</div>
+
+<!-- Side-by-Side Compare Modal -->
+<div class="seo-compare-modal-backdrop" id="seoCompareModal" role="dialog" aria-modal="true" aria-labelledby="seoCompareModalTitle">
+  <div class="seo-compare-modal">
+    <div class="seo-compare-modal__head">
+      <h3 class="seo-compare-modal__title" id="seoCompareModalTitle">Side-by-Side Lab Comparison</h3>
+      <button type="button" class="seo-compare-modal__close" id="seoCompareModalClose" aria-label="Close comparison">&times;</button>
+    </div>
+    <div id="seoCompareModalBody"></div>
+  </div>
+</div>
+
+{{ labs_data|json_script:"seo-labs-json" }}
+{{ editor_picks|json_script:"seo-picks-json" }}
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  var dataEl = document.getElementById("seo-labs-json");
+  if (!dataEl) return;
+
+  var allLabs = [];
+  try {
+    allLabs = JSON.parse(dataEl.textContent || "[]");
+  } catch (e) {
+    return;
+  }
+  if (!allLabs.length) return;
+
+  var picksEl = document.getElementById("seo-picks-json");
+  var editorPicks = [];
+  if (picksEl) {
+    try {
+      editorPicks = JSON.parse(picksEl.textContent || "[]");
+    } catch (e) {}
+  }
+
+  var cityUpper = "{{ city|escapejs }}".toUpperCase();
+  var labById = {};
+  editorPicks.forEach(function (lab) { labById[lab.id] = lab; });
+  allLabs.forEach(function (lab) { labById[lab.id] = lab; });
+
+  var state = {
+    filter: "all",
+    sort: "rank",
+    selectedId: allLabs[0].id,
+    compareIds: []
+  };
+
+  var listEl = document.getElementById("seoLabList");
+  var shownCountEl = document.getElementById("seoShownCount");
+  var sortSelectEl = document.getElementById("seoSortSelect");
+  var filterBarEl = document.getElementById("seoFilterBar");
+  var explorerSectionEl = document.getElementById("seoExplorerSection");
+
+  // Dossier elements
+  var dossierAvatar = document.getElementById("dossierAvatar");
+  var dossierRankPill = document.getElementById("dossierRankPill");
+  var dossierName = document.getElementById("dossierName");
+  var dossierLocation = document.getElementById("dossierLocation");
+  var dossierRating = document.getElementById("dossierRating");
+  var dossierReviewLabel = document.getElementById("dossierReviewLabel");
+  var dossierDesc = document.getElementById("dossierDesc");
+  var dossierTurnaround = document.getElementById("dossierTurnaround");
+  var dossierCost = document.getElementById("dossierCost");
+  var dossierPickup = document.getElementById("dossierPickup");
+  var dossierExperience = document.getElementById("dossierExperience");
+  var dossierAccreds = document.getElementById("dossierAccreds");
+  var dossierStandards = document.getElementById("dossierStandards");
+  var dossierHighlights = document.getElementById("dossierHighlights");
+  var dossierQuote = document.getElementById("dossierQuote");
+  var dossierAuthor = document.getElementById("dossierAuthor");
+  var dossierCompareBtn = document.getElementById("dossierCompareBtn");
+  var dossierProfileBtn = document.getElementById("dossierProfileBtn");
+  var dossierQuoteBtn = document.getElementById("dossierQuoteBtn");
+
+  // Compare tray & modal
+  var compareTray = document.getElementById("seoCompareTray");
+  var compareTrayItems = document.getElementById("seoCompareTrayItems");
+  var compareOpenBtn = document.getElementById("seoCompareOpenBtn");
+  var compareClearBtn = document.getElementById("seoCompareClearBtn");
+  var compareModal = document.getElementById("seoCompareModal");
+  var compareModalBody = document.getElementById("seoCompareModalBody");
+  var compareModalClose = document.getElementById("seoCompareModalClose");
+
+  function escHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function getFilteredSortedLabs() {
+    var filtered = allLabs.filter(function (lab) {
+      if (state.filter === "all") return true;
+      return (lab.filter_tags || []).indexOf(state.filter) !== -1;
+    });
+
+    filtered.sort(function (a, b) {
+      if (state.sort === "rating") {
+        var ra = a.rating != null ? a.rating : -1;
+        var rb = b.rating != null ? b.rating : -1;
+        if (rb !== ra) return rb - ra;
+        return a.rank - b.rank;
+      }
+      if (state.sort === "name") {
+        return a.name.localeCompare(b.name);
+      }
+      return a.rank - b.rank;
+    });
+
+    return filtered;
+  }
+
+  function renderDossier(lab) {
+    if (!lab) return;
+
+    if (lab.logo_url) {
+      dossierAvatar.innerHTML = '<img src="' + escHtml(lab.logo_url) + '" alt="' + escHtml(lab.name) + '">';
+    } else {
+      dossierAvatar.textContent = lab.initials;
+    }
+
+    dossierRankPill.textContent = "RANK #" + lab.rank + " IN " + cityUpper;
+    dossierName.textContent = lab.name;
+    dossierLocation.textContent = lab.location_line;
+    dossierRating.textContent = lab.rating_display;
+    dossierReviewLabel.textContent = lab.review_label;
+    dossierDesc.textContent = lab.description;
+    dossierTurnaround.textContent = lab.turnaround;
+    dossierCost.textContent = lab.starting_cost;
+    dossierPickup.textContent = lab.sample_pickup;
+    dossierExperience.textContent = lab.experience;
+
+    dossierAccreds.innerHTML = (lab.accreditations && lab.accreditations.length)
+      ? lab.accreditations.map(function (a) {
+          return '<span class="seo-accred-chip">' + escHtml(a) + '</span>';
+        }).join("")
+      : '<span style="font-size: 12.5px; color: #94a3b8;">No accreditations listed</span>';
+
+    dossierStandards.innerHTML = (lab.standards || []).map(function (s) {
+      return '<span class="seo-std-chip">' + escHtml(s) + '</span>';
+    }).join("");
+
+    dossierHighlights.innerHTML = (lab.highlights || []).map(function (h) {
+      return '<span class="seo-highlight-pill"><span class="check">&#10003;</span> ' + escHtml(h) + '</span>';
+    }).join("");
+
+    dossierQuote.innerHTML = "&ldquo;" + escHtml(lab.quote) + "&rdquo;";
+    dossierAuthor.innerHTML = "&mdash; " + escHtml(lab.quote_author);
+
+    dossierProfileBtn.href = lab.profile_url;
+    dossierQuoteBtn.href = lab.enquiry_url;
+    dossierCompareBtn.setAttribute("data-compare-id", lab.id);
+    syncCompareButton(dossierCompareBtn, lab.id, true);
+
+    // Highlight matching card in Editor's Top 3 Picks with green dark theme
+    document.querySelectorAll("[data-pick-lab-id]").forEach(function (card) {
+      var isSelected = card.getAttribute("data-pick-lab-id") === lab.id;
+      card.classList.toggle("seo-pick-card--dark", isSelected);
+      card.setAttribute("aria-pressed", isSelected ? "true" : "false");
+    });
+  }
+
+  function syncCompareButton(btn, labId, isDossier) {
+    var added = state.compareIds.indexOf(labId) !== -1;
+    btn.classList.toggle("is-compared", added);
+    if (isDossier) {
+      btn.textContent = added ? "✓ Added to Compare" : "+ Add to Compare";
+    } else {
+      btn.textContent = added ? "✓ Added" : "+ Compare";
+    }
+  }
+
+  function renderList() {
+    var items = getFilteredSortedLabs();
+    shownCountEl.textContent = items.length;
+
+    if (!items.length) {
+      listEl.innerHTML = '<div class="seo-empty-state" style="padding: 28px 16px;">No laboratories match this filter. Try another category pill above.</div>';
+      return;
+    }
+
+    var stillVisible = items.some(function (l) { return l.id === state.selectedId; });
+    if (!stillVisible) {
+      state.selectedId = items[0].id;
+    }
+
+    var verifiedSvg =
+      '<span class="seo-verified-dot" title="Verified Laboratory">' +
+      '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">' +
+      '<path d="M12 2l2.39 1.84 3.01-.21 1.13 2.8 2.66 1.43-.42 2.99L22 13.5l-1.84 2.39.21 3.01-2.8 1.13-1.43 2.66-2.99-.42L10.5 22l-2.39-1.84-3.01.21-1.13-2.8-2.66-1.43.42-2.99L2 10.5l1.84-2.39-.21-3.01 2.8-1.13 1.43-2.66 2.99.42L12 2z" fill="#059669"/>' +
+      '<path d="m9 12 2 2 4-4" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" fill="none"/>' +
+      '</svg></span>';
+
+    listEl.innerHTML = items.map(function (lab) {
+      var isSel = lab.id === state.selectedId;
+      var isCmp = state.compareIds.indexOf(lab.id) !== -1;
+      return (
+        '<div class="seo-lab-row' + (isSel ? ' is-selected' : '') + '" data-lab-id="' + escHtml(lab.id) + '" role="option" tabindex="0" aria-selected="' + (isSel ? 'true' : 'false') + '">' +
+          '<div class="seo-lab-row__left">' +
+            '<span class="seo-rank-box">#' + lab.rank + '</span>' +
+            '<div class="seo-lab-row__info">' +
+              '<div class="seo-lab-row__title-wrap">' +
+                '<span class="seo-lab-row__name">' + escHtml(lab.name) + '</span>' +
+                (lab.is_verified ? verifiedSvg : '') +
+              '</div>' +
+              '<div class="seo-lab-row__meta">' +
+                '<span class="seo-lab-row__star">&#9733;</span>' +
+                '<span class="seo-lab-row__rating-val">' + escHtml(lab.rating_display) + '</span>' +
+                '<span>&middot;</span>' +
+                '<span>' + escHtml(lab.turnaround) + '</span>' +
+                '<span>&middot;</span>' +
+                '<span>' + escHtml(lab.starting_cost) + '</span>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" class="seo-compare-btn' + (isCmp ? ' is-compared' : '') + '" data-compare-id="' + escHtml(lab.id) + '">' +
+            (isCmp ? '&#10003; Added' : '+ Compare') +
+          '</button>' +
+        '</div>'
+      );
+    }).join("");
+
+    renderDossier(labById[state.selectedId]);
+  }
+
+  function renderCompareTray() {
+    if (!state.compareIds.length) {
+      compareTray.classList.remove("is-open");
+      return;
+    }
+    compareTrayItems.innerHTML = state.compareIds.map(function (id) {
+      var lab = labById[id];
+      if (!lab) return "";
+      return (
+        '<span class="seo-compare-pill">' +
+          '#' + lab.rank + ' ' + escHtml(lab.name.slice(0, 26)) +
+          '<button type="button" data-remove-compare="' + escHtml(id) + '" aria-label="Remove">&times;</button>' +
+        '</span>'
+      );
+    }).join("");
+    compareTray.classList.add("is-open");
+  }
+
+  function toggleCompare(labId) {
+    var idx = state.compareIds.indexOf(labId);
+    if (idx !== -1) {
+      state.compareIds.splice(idx, 1);
+    } else {
+      if (state.compareIds.length >= 3) {
+        state.compareIds.shift();
+      }
+      state.compareIds.push(labId);
+    }
+    renderList();
+    renderCompareTray();
+  }
+
+  function openCompareModal() {
+    var selected = state.compareIds.map(function (id) { return labById[id]; }).filter(Boolean);
+    if (!selected.length) return;
+
+    var headerCols = selected.map(function (lab) {
+      return '<td><strong style="font-size:15px;color:#0f172a;">#' + lab.rank + ' ' + escHtml(lab.name) + '</strong><br><span style="font-size:12px;color:#64748b;">' + escHtml(lab.short_location) + '</span></td>';
+    }).join("");
+
+    function row(label, fn) {
+      return '<tr><th>' + label + '</th>' + selected.map(function (l) { return '<td>' + fn(l) + '</td>'; }).join("") + '</tr>';
+    }
+
+    compareModalBody.innerHTML =
+      '<table class="seo-compare-table">' +
+        '<thead><tr><th>Laboratory</th>' + headerCols + '</tr></thead>' +
+        '<tbody>' +
+          row("Rating", function (l) { return '<strong style="color:#0f172a;"><span style="color:#f5b800;">&#9733;</span> ' + escHtml(l.rating_display) + '</strong> <span style="color:#64748b;">(' + escHtml(l.review_label) + ')</span>'; }) +
+          row("Turnaround", function (l) { return escHtml(l.turnaround); }) +
+          row("Starting Cost", function (l) { return escHtml(l.starting_cost); }) +
+          row("Sample Pickup", function (l) { return escHtml(l.sample_pickup); }) +
+          row("Experience", function (l) { return escHtml(l.experience); }) +
+          row("Accreditations", function (l) {
+            return (l.accreditations && l.accreditations.length)
+              ? l.accreditations.map(function (a) { return '<span class="seo-accred-chip" style="margin:2px 4px 2px 0;">' + escHtml(a) + '</span>'; }).join("")
+              : '<span style="color:#94a3b8;">Not listed</span>';
+          }) +
+          row("Standards", function (l) {
+            return l.standards.map(function (s) { return '<span class="seo-std-chip" style="margin:2px 4px 2px 0;">' + escHtml(s) + '</span>'; }).join("");
+          }) +
+          row("Actions", function (l) {
+            return '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+              '<a href="' + escHtml(l.profile_url) + '" class="seo-btn-outline" style="padding:7px 12px;font-size:12px;">Profile</a>' +
+              '<a href="' + escHtml(l.enquiry_url) + '" class="seo-btn-primary" style="padding:7px 14px;font-size:12px;">Request Quote</a>' +
+            '</div>';
+          }) +
+        '</tbody>' +
+      '</table>';
+
+    compareModal.classList.add("is-open");
+  }
+
+  // Event: Filter Pills
+  if (filterBarEl) {
+    filterBarEl.addEventListener("click", function (e) {
+      var pill = e.target.closest(".seo-filter-pill");
+      if (!pill) return;
+      state.filter = pill.getAttribute("data-filter") || "all";
+      filterBarEl.querySelectorAll(".seo-filter-pill").forEach(function (btn) {
+        var active = btn === pill;
+        btn.classList.toggle("is-active", active);
+        btn.setAttribute("aria-selected", active ? "true" : "false");
+      });
+      renderList();
+    });
+  }
+
+  // Event: Sort Dropdown
+  if (sortSelectEl) {
+    sortSelectEl.addEventListener("change", function () {
+      state.sort = sortSelectEl.value || "rank";
+      renderList();
+    });
+  }
+
+  // Event: Editor's Top 3 Picks click -> select & scroll to explorer
+  document.querySelectorAll("[data-pick-lab-id]").forEach(function (card) {
+    card.addEventListener("click", function () {
+      var id = card.getAttribute("data-pick-lab-id");
+      if (!labById[id]) return;
+
+      var inExplorer = allLabs.some(function (l) { return l.id === id; });
+      if (inExplorer) {
+        // Reset filter to 'all' if needed so picked lab is visible
+        if (state.filter !== "all" && (labById[id].filter_tags || []).indexOf(state.filter) === -1) {
+          state.filter = "all";
+          if (filterBarEl) {
+            filterBarEl.querySelectorAll(".seo-filter-pill").forEach(function (btn) {
+              var isAll = btn.getAttribute("data-filter") === "all";
+              btn.classList.toggle("is-active", isAll);
+              btn.setAttribute("aria-selected", isAll ? "true" : "false");
+            });
+          }
+        }
+        state.selectedId = id;
+        renderList();
+      } else {
+        // Pick is a top lab in the same location outside this category filter;
+        // inspect its dossier directly without losing the explorer list.
+        if (listEl) {
+          listEl.querySelectorAll(".seo-lab-row.is-selected").forEach(function (row) {
+            row.classList.remove("is-selected");
+            row.setAttribute("aria-selected", "false");
+          });
+        }
+        renderDossier(labById[id]);
+      }
+
+      if (explorerSectionEl) {
+        explorerSectionEl.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  });
+
+  // Event: Left list row select & compare button
+  if (listEl) {
+    listEl.addEventListener("click", function (e) {
+      var cmpBtn = e.target.closest("[data-compare-id]");
+      if (cmpBtn) {
+        e.stopPropagation();
+        toggleCompare(cmpBtn.getAttribute("data-compare-id"));
+        return;
+      }
+      var row = e.target.closest(".seo-lab-row");
+      if (!row) return;
+      var id = row.getAttribute("data-lab-id");
+      if (id && labById[id]) {
+        state.selectedId = id;
+        renderList();
+      }
+    });
+
+    listEl.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        var row = e.target.closest(".seo-lab-row");
+        if (row && e.target === row) {
+          e.preventDefault();
+          var id = row.getAttribute("data-lab-id");
+          if (id && labById[id]) {
+            state.selectedId = id;
+            renderList();
+          }
+        }
+      }
+    });
+  }
+
+  // Event: Dossier Compare button
+  if (dossierCompareBtn) {
+    dossierCompareBtn.addEventListener("click", function () {
+      var id = dossierCompareBtn.getAttribute("data-compare-id");
+      if (id) toggleCompare(id);
+    });
+  }
+
+  // Event: Compare tray & modal
+  if (compareTrayItems) {
+    compareTrayItems.addEventListener("click", function (e) {
+      var rem = e.target.closest("[data-remove-compare]");
+      if (rem) {
+        toggleCompare(rem.getAttribute("data-remove-compare"));
+      }
+    });
+  }
+  if (compareOpenBtn) compareOpenBtn.addEventListener("click", openCompareModal);
+  if (compareClearBtn) {
+    compareClearBtn.addEventListener("click", function () {
+      state.compareIds = [];
+      renderList();
+      renderCompareTray();
+    });
+  }
+  if (compareModalClose) {
+    compareModalClose.addEventListener("click", function () {
+      compareModal.classList.remove("is-open");
+    });
+  }
+  if (compareModal) {
+    compareModal.addEventListener("click", function (e) {
+      if (e.target === compareModal) compareModal.classList.remove("is-open");
+    });
+  }
+});
+</script>
 {% endblock %}
