@@ -306,7 +306,7 @@
                     </label>
                     <label class="enq-option" data-option-group="sample_delivery">
                         <input type="radio" name="sample_delivery" value="pickup">
-                        <span class="enq-option__title">Request sample pickup <span class="enq-badge-fee">+FEE</span></span>
+                        <span class="enq-option__title">Request sample pickup <span class="enq-badge-fee">Coming Soon</span></span>
                         <div class="enq-option__desc">Courier collection from your facility</div>
                     </label>
                 </section>
@@ -389,7 +389,11 @@
         <!-- ===================== SIDEBAR ===================== -->
         <aside class="enq-sidebar">
             {% if lab or selected_service %}
+            {% if lab %}
+            <a href="{{ lab.get_absolute_url }}" class="enq-lab-card" style="display: block; text-decoration: none; color: inherit; cursor: pointer;">
+            {% else %}
             <div class="enq-lab-card">
+            {% endif %}
                 <div class="enq-lab-card__top">
                     <div class="enq-lab-card__logo">
                         {% if lab %}{{ lab.lab_name|slice:":2"|upper }}{% else %}LF{% endif %}
@@ -399,13 +403,15 @@
                             {{ lab.lab_name }}
                         </p>
                         <div class="enq-lab-card__meta">
-                            
-                            📍 {{lab.lab_address|default:"Accredited Testing Laboratory"}}
-                            
+                            📍 {{ lab.lab_address|default:"Accredited Testing Laboratory" }}
                         </div>
                     </div>
                 </div>
+            {% if lab %}
+            </a>
+            {% else %}
             </div>
+            {% endif %}
             {% else %}
             <div class="enq-lab-card">
                 <p class="enq-lab-card__name">Multi-lab quotation</p>
