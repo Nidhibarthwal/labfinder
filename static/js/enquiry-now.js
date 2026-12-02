@@ -56,7 +56,7 @@
 
       // Radio support
       var input = qs('input[type="radio"]', opt);
-      if (input) {
+      if (input && !input.disabled) {
         opt.addEventListener('click', function (e) {
           if (e.target.tagName === 'INPUT') return;
           input.checked = true;
