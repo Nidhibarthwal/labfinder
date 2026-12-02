@@ -27,6 +27,17 @@
   }
 
   function initOptions() {
+    // Toggle switch for Compare prices with other accredited labs
+    var multiToggle = qs('#id_allow_multiple_labs');
+    var hiddenQuotationType = qs('#id_quotation_type');
+    if (multiToggle && hiddenQuotationType) {
+      var syncMultiToggle = function () {
+        hiddenQuotationType.value = multiToggle.checked ? 'multiple_labs' : 'selected_lab';
+      };
+      multiToggle.addEventListener('change', syncMultiToggle);
+      syncMultiToggle();
+    }
+
     qsa('.enq-option').forEach(function (opt) {
       // Checkbox support (e.g. allow_multiple_labs)
       var checkbox = qs('input[type="checkbox"]', opt);
@@ -165,5 +176,19 @@
         openAuth(el.getAttribute('data-open-auth') || 'login');
       });
     });
+
+    // Skip for now, continue as guest -> reveal "Your Details" section
+    var skipGuestBtn = document.getElementById('enq-skip-guest');
+    var detailsSection = document.getElementById('enq-your-details-section');
+    if (skipGuestBtn && detailsSection) {
+      skipGuestBtn.addEventListener('click', function () {
+        detailsSection.style.display = 'block';
+        detailsSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        var nameInput = document.getElementById('guest_contact_name');
+        if (nameInput) {
+          setTimeout(function () { nameInput.focus(); }, 200);
+        }
+      });
+    }
   });
 })();
