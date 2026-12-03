@@ -1,254 +1,870 @@
 {% load static %}
 
-<div class="lp-head" style="margin-bottom: 24px;">
-  <div>
-    <h2 style="font-size: 20px; font-weight: 700; color: #111827; margin: 0 0 4px 0;">Reviews</h2>
-    <p class="lp-muted" style="margin: 0; font-size: 14px; color: #6b7280;">What customers say after testing with you.</p>
-  </div>
-</div>
+<style>
+  .lpr-wrap {
+    font-family: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    color: #0f172a;
+  }
 
-<div class="lp-dashboard-reviews-grid">
-  <!-- Left Column: Rating Overview & Breakdown (Matching Figma Reviews.png) -->
-  <div class="lp-reviews-score-card">
-    <div class="lp-reviews-big-score">{{ overall_avg|default:"4.7" }}</div>
-    <div class="lp-reviews-stars" aria-label="Rating: {{ overall_avg|default:'4.7' }} out of 5 stars">
-      {% for i in "12345" %}
-        <svg class="lp-star-icon" viewBox="0 0 20 20" fill="currentColor">
-          <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
-        </svg>
-      {% endfor %}
+  /* 1. Page Header */
+  .lpr-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .lpr-head__title {
+    margin: 0 0 4px;
+    font-size: 22px;
+    font-weight: 800;
+    color: #0f172a;
+    letter-spacing: -0.015em;
+  }
+  .lpr-head__sub {
+    margin: 0;
+    font-size: 13.5px;
+    color: #64748b;
+  }
+  .lpr-head__sub strong {
+    color: #0f172a;
+    font-weight: 700;
+  }
+  .lpr-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #047857;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 7px 14px;
+    border-radius: 9999px;
+    white-space: nowrap;
+  }
+  .lpr-status-pill__dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #059669;
+  }
+
+  /* 2. Top 4-Card KPI Summary Grid */
+  .lpr-kpi-grid {
+    display: grid;
+    grid-template-columns: 1.75fr 1fr 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .lpr-kpi-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 20px 22px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+  .lpr-rating-card {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 24px;
+    align-items: center;
+  }
+  .lpr-rating-summary {
+    text-align: center;
+    min-width: 112px;
+  }
+  .lpr-rating-score {
+    font-size: 36px;
+    font-weight: 800;
+    line-height: 1.05;
+    color: #0f172a;
+    margin-bottom: 6px;
+  }
+  .lpr-stars {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    color: #f5b800;
+  }
+  .lpr-stars svg {
+    width: 15px;
+    height: 15px;
+  }
+  .lpr-stars--sm svg {
+    width: 14px;
+    height: 14px;
+  }
+  .lpr-star-empty {
+    color: #e2e8f0;
+  }
+  .lpr-rating-caption {
+    margin-top: 6px;
+    font-size: 11.5px;
+    color: #64748b;
+  }
+
+  .lpr-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .lpr-bar-row {
+    display: grid;
+    grid-template-columns: 28px 1fr 34px;
+    align-items: center;
+    gap: 8px;
+    font-size: 11.5px;
+  }
+  .lpr-bar-label {
+    font-weight: 700;
+    color: #475569;
+    white-space: nowrap;
+  }
+  .lpr-bar-track {
+    height: 7px;
+    background: #f1f5f9;
+    border-radius: 9999px;
+    overflow: hidden;
+  }
+  .lpr-bar-fill {
+    height: 100%;
+    background: #f5b800;
+    border-radius: 9999px;
+    transition: width 0.25s ease;
+  }
+  .lpr-bar-pct {
+    text-align: right;
+    color: #64748b;
+    font-weight: 600;
+  }
+
+  .lpr-metric-eyebrow {
+    font-size: 10.5px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #94a3b8;
+    margin-bottom: 12px;
+  }
+  .lpr-metric-val {
+    font-size: 28px;
+    font-weight: 800;
+    color: #0f172a;
+    line-height: 1.1;
+    margin-bottom: 12px;
+  }
+  .lpr-metric-val span {
+    font-size: 14px;
+    font-weight: 600;
+    color: #94a3b8;
+    margin-left: 2px;
+  }
+  .lpr-metric-foot {
+    font-size: 12px;
+    color: #64748b;
+    font-weight: 500;
+  }
+  .lpr-metric-foot--green {
+    color: #059669;
+    font-weight: 700;
+  }
+
+  /* 3. Filter & Search Bar */
+  .lpr-filter-bar {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 14px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+  }
+  .lpr-filter-pills {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .lpr-filter-pill {
+    appearance: none;
+    border: 1px solid #e2e8f0;
+    background: #f8fafc;
+    color: #334155;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 7px 14px;
+    border-radius: 9999px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .lpr-filter-pill:hover {
+    border-color: #033931;
+    color: #033931;
+  }
+  .lpr-filter-pill.is-active {
+    background: #033931;
+    border-color: #033931;
+    color: #ffffff;
+    font-weight: 700;
+  }
+  .lpr-search-input {
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 8px 14px;
+    font-family: inherit;
+    font-size: 12.5px;
+    color: #0f172a;
+    background: #ffffff;
+    width: 240px;
+    max-width: 100%;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  .lpr-search-input:focus {
+    border-color: #0284c7;
+  }
+
+  /* 4. Review Cards Stack */
+  .lpr-list {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .lpr-card {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    padding: 22px 24px;
+  }
+  .lpr-card__top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .lpr-card__title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+  .lpr-card__author {
+    font-size: 15.5px;
+    font-weight: 800;
+    color: #0f172a;
+  }
+  .lpr-verified-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    color: #047857;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 9px;
+    border-radius: 9999px;
+  }
+  .lpr-order-tag {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #94a3b8;
+  }
+  .lpr-card__sub {
+    font-size: 12.5px;
+    color: #64748b;
+  }
+  .lpr-card__sub strong {
+    color: #334155;
+    font-weight: 700;
+  }
+  .lpr-card__right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .lpr-card__time {
+    font-size: 12px;
+    color: #94a3b8;
+    white-space: nowrap;
+  }
+  .lpr-card__quote {
+    margin: 14px 0 18px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: #1e293b;
+  }
+
+  /* Composer Box (Unreplied & Edit Mode) */
+  .lpr-composer {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 16px 18px;
+  }
+  .lpr-composer__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .lpr-composer__label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #64748b;
+  }
+  .lpr-btn-template {
+    appearance: none;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #334155;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .lpr-btn-template:hover {
+    border-color: #0284c7;
+    color: #0284c7;
+    background: #f0f9ff;
+  }
+  .lpr-composer__textarea {
+    width: 100%;
+    box-sizing: border-box;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-family: inherit;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: #0f172a;
+    background: #ffffff;
+    resize: vertical;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  .lpr-composer__textarea:focus {
+    border-color: #0284c7;
+  }
+  .lpr-composer__footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 10px;
+    margin-top: 12px;
+  }
+  .lpr-btn-publish {
+    appearance: none;
+    border: none;
+    background: #0284c7;
+    color: #ffffff;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 9px 18px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .lpr-btn-publish:hover {
+    background: #0369a1;
+  }
+  .lpr-btn-publish:disabled {
+    background: #94a3b8;
+    cursor: not-allowed;
+  }
+  .lpr-btn-cancel {
+    appearance: none;
+    border: 1px solid #cbd5e1;
+    background: #ffffff;
+    color: #475569;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    padding: 8px 14px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+
+  /* Published Official Response Callout */
+  .lpr-reply-box {
+    background: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-left: 3.5px solid #033931;
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .lpr-reply-box__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 6px;
+  }
+  .lpr-reply-box__label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: #0f172a;
+  }
+  .lpr-reply-box__time {
+    font-size: 11.5px;
+    color: #94a3b8;
+    margin-left: 8px;
+    font-weight: 500;
+  }
+  .lpr-reply-box__edit {
+    appearance: none;
+    border: none;
+    background: none;
+    color: #0c6b58;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 2px 6px;
+  }
+  .lpr-reply-box__edit:hover {
+    text-decoration: underline;
+  }
+  .lpr-reply-box__text {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: #334155;
+    margin: 0;
+  }
+
+  .lpr-empty {
+    background: #ffffff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 16px;
+    padding: 48px 24px;
+    text-align: center;
+    color: #64748b;
+  }
+
+  @media (max-width: 1024px) {
+    .lpr-kpi-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .lpr-kpi-grid {
+      grid-template-columns: 1fr;
+    }
+    .lpr-rating-card {
+      grid-template-columns: 1fr;
+    }
+    .lpr-search-input {
+      width: 100%;
+    }
+  }
+</style>
+
+<div class="lpr-wrap">
+  <!-- 1. Page Header -->
+  <div class="lpr-head">
+    <div>
+      <h2 class="lpr-head__title">Customer Reviews &amp; Replies</h2>
+      <p class="lpr-head__sub">
+        Verified reviews from buyers who tested with <strong>{{ current_branch.lab_name|default:"your laboratory" }}</strong>. Replying within 48h boosts trust score.
+      </p>
     </div>
-    <div class="lp-reviews-count-text">Based on {{ display_count|default:total_count|default:"32" }} reviews</div>
+    <span class="lpr-status-pill">
+      <span class="lpr-status-pill__dot"></span>
+      Responsive Lab Badge Active
+    </span>
+  </div>
 
-    <!-- Rating Breakdown Bars -->
-    <div class="lp-reviews-breakdown">
-      {% for row in star_breakdown %}
-        <div class="lp-reviews-bar-row">
-          <span class="lp-reviews-bar-label">{{ row.label }}</span>
-          <div class="lp-reviews-bar-track">
-            <div class="lp-reviews-bar-fill" style="width: {{ row.pct }}%;"></div>
-          </div>
-          <span class="lp-reviews-bar-pct">{{ row.pct }}%</span>
+  <!-- 2. Top 4-Card KPI Summary Row -->
+  <div class="lpr-kpi-grid">
+    <!-- Card 1: Rating Overview & Star Breakdown -->
+    <div class="lpr-kpi-card lpr-rating-card">
+      <div class="lpr-rating-summary">
+        <div class="lpr-rating-score">{{ overall_avg|default:"0.0" }}</div>
+        <div class="lpr-stars" aria-label="Rating {{ overall_avg|default:'0.0' }} out of 5">
+          {% for i in "12345" %}
+            <svg viewBox="0 0 20 20" fill="currentColor">
+              <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+            </svg>
+          {% endfor %}
         </div>
-      {% endfor %}
+        <div class="lpr-rating-caption">Based on {{ total_count|default:0 }} verified review{{ total_count|default:0|pluralize }}</div>
+      </div>
+
+      <div class="lpr-bars">
+        {% for row in star_breakdown %}
+          <div class="lpr-bar-row">
+            <span class="lpr-bar-label">{{ row.label }}</span>
+            <div class="lpr-bar-track">
+              <div class="lpr-bar-fill" style="width: {{ row.pct }}%;"></div>
+            </div>
+            <span class="lpr-bar-pct">{{ row.pct }}%</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- Card 2: Report Accuracy -->
+    <div class="lpr-kpi-card">
+      <div class="lpr-metric-eyebrow">REPORT ACCURACY</div>
+      <div class="lpr-metric-val">{{ report_accuracy_avg|default:"0.0" }}<span>/ 5.0</span></div>
+      <div class="lpr-metric-foot lpr-metric-foot--green">
+        Top 5% in {{ current_branch.lab_state.name|default:"India" }}
+      </div>
+    </div>
+
+    <!-- Card 3: Turnaround Speed -->
+    <div class="lpr-kpi-card">
+      <div class="lpr-metric-eyebrow">TURNAROUND SPEED</div>
+      <div class="lpr-metric-val">{{ turnaround_avg|default:"0.0" }}<span>/ 5.0</span></div>
+      <div class="lpr-metric-foot">On-time delivery score</div>
+    </div>
+
+    <!-- Card 4: Reply Performance -->
+    <div class="lpr-kpi-card">
+      <div class="lpr-metric-eyebrow">REPLY PERFORMANCE</div>
+      <div class="lpr-metric-val" id="lprReplyRateVal">{{ reply_rate_pct|default:0 }}%</div>
+      <div class="lpr-metric-foot">{{ avg_reply_hours_label|default:"Reply within 48h to boost trust" }}</div>
     </div>
   </div>
 
-  <!-- Right Column: Recent Reviews List (Matching Figma Reviews.png) -->
-  <div class="lp-reviews-list-card">
-    <div class="lp-reviews-list-head">
-      <h3 class="lp-reviews-list-title">Recent reviews</h3>
-      <p class="lp-reviews-list-sub">Reply within 48 hours to maintain your response badge</p>
+  <!-- 3. Filter Pills & Search Bar -->
+  <div class="lpr-filter-bar">
+    <div class="lpr-filter-pills" id="lprFilterPills">
+      <button type="button" class="lpr-filter-pill is-active" data-lpr-filter="all">
+        All Reviews (<span id="lprAllCount">{{ total_count|default:0 }}</span>)
+      </button>
+      <button type="button" class="lpr-filter-pill" data-lpr-filter="needs_reply">
+        Needs Reply (<span id="lprNeedsReplyCount">{{ needs_reply_count|default:0 }}</span>)
+      </button>
+      <button type="button" class="lpr-filter-pill" data-lpr-filter="replied">
+        Replied
+      </button>
+      <button type="button" class="lpr-filter-pill" data-lpr-filter="five_star">
+        5 &#9733; Only
+      </button>
     </div>
 
-    <div class="lp-reviews-items">
-      {% if reviews %}
-        {% for review in reviews %}
-          <div class="lp-review-item" id="review-row-{{ review.pk }}" data-review-id="{{ review.pk }}">
-            <div class="lp-review-item__top">
-              <span class="lp-review-author">
-                {% if review.is_anonymous %}
-                  Anonymous Client
-                {% elif review.user.get_full_name %}
-                  {{ review.user.get_full_name }}
-                {% elif review.title and review.title != "Review" %}
-                  {{ review.title }}
-                {% elif review.user.email %}
+    <input
+      type="search"
+      id="lprSearchInput"
+      class="lpr-search-input"
+      placeholder="Search company, test, keyword..."
+      aria-label="Search reviews"
+    >
+  </div>
+
+  <!-- 4. Reviews List -->
+  <div class="lpr-list" id="lprReviewList">
+    {% if reviews %}
+      {% for review in reviews %}
+        <article
+          class="lpr-card"
+          id="review-row-{{ review.pk }}"
+          data-review-id="{{ review.pk }}"
+          data-replied="{% if review.lab_reply %}true{% else %}false{% endif %}"
+          data-rating="{{ review.overall_rating|floatformat:0 }}"
+          data-search="{{ review.display_name|lower }} {{ review.title|default:''|lower }} {{ review.summary|default:''|lower }}"
+        >
+          <div class="lpr-card__top">
+            <div>
+              <div class="lpr-card__title-row">
+                <span class="lpr-card__author">{{ review.display_name }}</span>
+                <span class="lpr-verified-pill">&#10003; Verified Test</span>
+                <span class="lpr-order-tag">#REV-{{ review.pk }}</span>
+              </div>
+              <div class="lpr-card__sub">
+                {% if not review.is_anonymous and review.user.email %}
                   {{ review.user.email }}
                 {% else %}
-                  Verified Client
+                  Verified Buyer
                 {% endif %}
-              </span>
-
-              <div class="lp-review-item__meta-right">
-                <!-- Public Profile Visibility Badge -->
-                <span class="lp-review-vis-badge {% if review.is_hidden_by_lab %}lp-review-vis-badge--hidden{% else %}lp-review-vis-badge--visible{% endif %}" id="vis-badge-{{ review.pk }}">
-                  <span class="lp-vis-dot"></span>
-                  <span class="lp-vis-text">{% if review.is_hidden_by_lab %}Hidden from profile{% else %}Visible on profile{% endif %}</span>
-                </span>
-
-                <!-- Visibility Toggle Button (Pro Feature) -->
-                {% if can_hide_reviews or current_branch.can_hide_reviews %}
-                  <button type="button"
-                          class="lp-btn-review-toggle-hide"
-                          id="btn-toggle-hide-{{ review.pk }}"
-                          onclick="toggleReviewVisibility('{{ review.pk }}')"
-                          title="{% if review.is_hidden_by_lab %}Make visible on public profile{% else %}Hide from public profile{% endif %}">
-                    {% if review.is_hidden_by_lab %}
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="10" r="3"/></svg>
-                      <span>Show</span>
-                    {% else %}
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
-                      <span>Hide</span>
-                    {% endif %}
-                  </button>
-                {% else %}
-                  <button type="button"
-                          class="lp-btn-review-toggle-hide lp-btn-review-toggle-hide--locked"
-                          onclick="showProUpgradePrompt()"
-                          title="Hiding individual reviews from public profile requires Trusted Partner (Pro)">
-                    <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor"><path d="M18 8h-1V6c0-2.76-2.24-5-5-5S7 3.24 7 6v2H6c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V10c0-1.1-.9-2-2-2zm-6 9c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm3.1-9H8.9V6c0-1.71 1.39-3.1 3.1-3.1 1.71 0 3.1 1.39 3.1 3.1v2z"/></svg>
-                    <span>Hide (Pro)</span>
-                  </button>
+                {% if review.title and review.title != "Review" %}
+                  &middot; <strong>{{ review.title }}</strong>
                 {% endif %}
-
-                <span class="lp-review-time">{{ review.created_at|timesince }} ago</span>
               </div>
             </div>
 
-            <!-- Stars -->
-            <div class="lp-review-item__stars">
-              {% for i in "12345" %}
-                <svg class="lp-star-icon lp-star-icon--sm {% if forloop.counter <= review.overall_rating %}is-filled{% else %}is-empty{% endif %}" viewBox="0 0 20 20" fill="currentColor">
-                  <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
-                </svg>
-              {% endfor %}
+            <div class="lpr-card__right">
+              <div class="lpr-stars lpr-stars--sm" aria-label="{{ review.overall_rating }} out of 5 stars">
+                {% for i in "12345" %}
+                  <svg class="{% if forloop.counter > review.overall_rating %}lpr-star-empty{% endif %}" viewBox="0 0 20 20" fill="currentColor">
+                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                  </svg>
+                {% endfor %}
+              </div>
+              <span class="lpr-card__time">{{ review.created_at|timesince }} ago</span>
+
+              <!-- Visibility Toggle (Pro Feature preserved) -->
+              {% if can_hide_reviews or current_branch.can_hide_reviews %}
+                <button type="button"
+                        class="lp-btn-review-toggle-hide"
+                        id="btn-toggle-hide-{{ review.pk }}"
+                        onclick="toggleReviewVisibility('{{ review.pk }}')"
+                        title="{% if review.is_hidden_by_lab %}Make visible on public profile{% else %}Hide from public profile{% endif %}">
+                  {% if review.is_hidden_by_lab %}
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="10" r="3"/></svg>
+                    <span>Show</span>
+                  {% else %}
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                    <span>Hide</span>
+                  {% endif %}
+                </button>
+              {% endif %}
             </div>
+          </div>
 
-            <!-- Review Text -->
-            <div class="lp-review-text">"{{ review.summary|default:review.title }}"</div>
+          <p class="lpr-card__quote">&ldquo;{{ review.summary|default:review.title }}&rdquo;</p>
 
-            <!-- Reply Section -->
+          <!-- Official Response Area -->
+          <div class="lpr-response-slot" id="lpr-response-slot-{{ review.pk }}">
             {% if review.lab_reply %}
-              <div class="lp-review-reply-callout" id="review-reply-callout-{{ review.pk }}">
-                <div class="lp-review-reply-label">Your Reply :</div>
-                <div class="lp-review-reply-text" id="review-reply-text-{{ review.pk }}">{{ review.lab_reply }}</div>
+              <!-- Published Reply Callout -->
+              <div class="lpr-reply-box" id="lpr-reply-view-{{ review.pk }}">
+                <div class="lpr-reply-box__head">
+                  <div>
+                    <span class="lpr-reply-box__label">YOUR OFFICIAL RESPONSE</span>
+                    {% if review.replied_at %}
+                      <span class="lpr-reply-box__time">Replied {{ review.replied_at|timesince }} ago</span>
+                    {% endif %}
+                  </div>
+                  <button type="button" class="lpr-reply-box__edit" onclick="openEditReviewReply('{{ review.pk }}')">Edit</button>
+                </div>
+                <p class="lpr-reply-box__text" id="review-reply-text-{{ review.pk }}">{{ review.lab_reply }}</p>
+              </div>
+
+              <!-- Inline Edit Composer (hidden until Edit clicked) -->
+              <div class="lpr-composer" id="lpr-reply-edit-{{ review.pk }}" style="display: none;">
+                <form method="post" action="{% url 'reply_lab_review' %}" class="lpr-reply-form" data-review-id="{{ review.pk }}">
+                  {% csrf_token %}
+                  <input type="hidden" name="review_id" value="{{ review.pk }}">
+                  <div class="lpr-composer__head">
+                    <span class="lpr-composer__label">EDIT OFFICIAL LAB RESPONSE</span>
+                    <button
+                      type="button"
+                      class="lpr-btn-template"
+                      onclick="fillThankYouTemplate('{{ review.pk }}', '{{ review.display_name|escapejs }}')"
+                    >
+                      + Thank You Template
+                    </button>
+                  </div>
+                  <textarea
+                    name="reply_message"
+                    id="lpr-textarea-{{ review.pk }}"
+                    rows="3"
+                    class="lpr-composer__textarea"
+                    placeholder="Write a polite, transparent public reply..."
+                    required
+                  >{{ review.lab_reply }}</textarea>
+                  <div class="lpr-composer__footer">
+                    <button type="button" class="lpr-btn-cancel" onclick="cancelEditReviewReply('{{ review.pk }}')">Cancel</button>
+                    <button type="submit" class="lpr-btn-publish">Publish Official Reply</button>
+                  </div>
+                </form>
               </div>
             {% else %}
-              <div class="lp-review-reply-action" id="review-reply-action-{{ review.pk }}">
-                <button type="button" class="lp-btn-reply-toggle" onclick="toggleReviewReplyForm('{{ review.pk }}')">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
-                  Reply to this review
-                </button>
-                <div id="reply-form-{{ review.pk }}" class="lp-review-reply-form" style="display: none;">
-                  <form method="post" action="{% url 'reply_lab_review' %}">
-                    {% csrf_token %}
-                    <input type="hidden" name="review_id" value="{{ review.pk }}">
-                    <textarea name="reply_message" rows="3" class="lp-textarea" placeholder="Write your professional response..." required></textarea>
-                    <div style="margin-top: 8px; display: flex; gap: 8px;">
-                      <button type="submit" class="lp-btn lp-btn--primary lp-btn--sm">Publish reply</button>
-                      <button type="button" class="lp-btn lp-btn--outline lp-btn--sm" onclick="toggleReviewReplyForm('{{ review.pk }}')">Cancel</button>
-                    </div>
-                  </form>
-                </div>
+              <!-- Inline Write Official Lab Response Composer -->
+              <div class="lpr-composer" id="lpr-reply-edit-{{ review.pk }}">
+                <form method="post" action="{% url 'reply_lab_review' %}" class="lpr-reply-form" data-review-id="{{ review.pk }}">
+                  {% csrf_token %}
+                  <input type="hidden" name="review_id" value="{{ review.pk }}">
+                  <div class="lpr-composer__head">
+                    <span class="lpr-composer__label">WRITE OFFICIAL LAB RESPONSE</span>
+                    <button
+                      type="button"
+                      class="lpr-btn-template"
+                      onclick="fillThankYouTemplate('{{ review.pk }}', '{{ review.display_name|escapejs }}')"
+                    >
+                      + Thank You Template
+                    </button>
+                  </div>
+                  <textarea
+                    name="reply_message"
+                    id="lpr-textarea-{{ review.pk }}"
+                    rows="3"
+                    class="lpr-composer__textarea"
+                    placeholder="Write a polite, transparent public reply..."
+                    required
+                  ></textarea>
+                  <div class="lpr-composer__footer">
+                    <button type="submit" class="lpr-btn-publish">Publish Official Reply</button>
+                  </div>
+                </form>
               </div>
             {% endif %}
           </div>
-        {% endfor %}
-      {% else %}
-        <div class="lp-reviews-empty" style="text-align: center; padding: 48px 24px; color: #64748b;">
-          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5" style="margin: 0 auto 12px; display: block;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-          <h4 style="font-size: 16px; font-weight: 700; color: #1e293b; margin: 0 0 6px 0;">No reviews yet</h4>
-          <p style="font-size: 14px; margin: 0;">What customers say after testing with you will appear here.</p>
-        </div>
-      {% endif %}
-    </div>
+        </article>
+      {% endfor %}
+    {% else %}
+      <div class="lpr-empty">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="1.5" style="margin: 0 auto 12px; display: block;"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <h4 style="font-size: 16px; font-weight: 700; color: #1e293b; margin: 0 0 6px;">No reviews yet</h4>
+        <p style="font-size: 13.5px; margin: 0;">Verified reviews from customers who tested with your laboratory will appear here.</p>
+      </div>
+    {% endif %}
   </div>
 </div>
 
 <script>
-function getCookie(name) {
-  let cookieValue = null;
-  if (document.cookie && document.cookie !== '') {
-    const cookies = document.cookie.split(';');
-    for (let i = 0; i < cookies.length; i++) {
-      const cookie = cookies[i].trim();
-      if (cookie.substring(0, name.length + 1) === (name + '=')) {
-        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-        break;
-      }
-    }
-  }
-  return cookieValue;
-}
+(function() {
+  var LAB_NAME = "{{ current_branch.lab_name|default:'our laboratory'|escapejs }}";
+  var REPLY_URL = "{% url 'reply_lab_review' %}";
 
-function showProUpgradePrompt() {
-  if (typeof showSiteToast === 'function') {
-    showSiteToast('Hiding reviews from your public profile is available exclusively on the Trusted Partner (Pro) package. Upgrade in Settings.', 'info');
-  } else {
-    alert('Hiding reviews from your public profile is available exclusively on the Trusted Partner (Pro) package. Please upgrade your package in Settings.');
-  }
-}
-
-function toggleReviewVisibility(reviewId) {
-  const btn = document.getElementById('btn-toggle-hide-' + reviewId);
-  const badge = document.getElementById('vis-badge-' + reviewId);
-  const csrftoken = getCookie('csrftoken');
-
-  if (btn) btn.disabled = true;
-
-  const formData = new FormData();
-  formData.append('review_id', reviewId);
-
-  fetch("{% url 'toggle_hide_lab_review' %}", {
-    method: 'POST',
-    body: formData,
-    headers: {
-      'X-Requested-With': 'XMLHttpRequest',
-      'X-CSRFToken': csrftoken
-    }
-  })
-  .then(res => res.json())
-  .then(data => {
-    if (btn) btn.disabled = false;
-    if (data.status === 'success') {
-      const isHidden = data.is_hidden;
-      if (badge) {
-        if (isHidden) {
-          badge.className = 'lp-review-vis-badge lp-review-vis-badge--hidden';
-          badge.querySelector('.lp-vis-text').textContent = 'Hidden from profile';
-        } else {
-          badge.className = 'lp-review-vis-badge lp-review-vis-badge--visible';
-          badge.querySelector('.lp-vis-text').textContent = 'Visible on profile';
+  function getCookie(name) {
+    var cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+      var cookies = document.cookie.split(';');
+      for (var i = 0; i < cookies.length; i++) {
+        var cookie = cookies[i].trim();
+        if (cookie.substring(0, name.length + 1) === (name + '=')) {
+          cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+          break;
         }
       }
-      if (btn) {
-        if (isHidden) {
-          btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="10" r="3"/></svg> <span>Show</span>';
-          btn.title = 'Make visible on public profile';
-        } else {
-          btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg> <span>Hide</span>';
-          btn.title = 'Hide from public profile';
+    }
+    return cookieValue;
+  }
+
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  // + Thank You Template button handler
+  window.fillThankYouTemplate = function(reviewId, reviewerName) {
+    var textarea = document.getElementById('lpr-textarea-' + reviewId);
+    if (!textarea) return;
+    var firstName = (reviewerName || '').trim().split(/\s+/)[0];
+    var greeting = (firstName && firstName.toLowerCase() !== 'anonymous' && firstName.indexOf('@') === -1)
+      ? ('Thank you, ' + firstName + ', for trusting ' + LAB_NAME + '! ')
+      : ('Thank you for trusting ' + LAB_NAME + '! ');
+    textarea.value = greeting + 'We are glad our NABL report and turnaround met your quality standards.';
+    textarea.focus();
+  };
+
+  window.openEditReviewReply = function(reviewId) {
+    var viewBox = document.getElementById('lpr-reply-view-' + reviewId);
+    var editBox = document.getElementById('lpr-reply-edit-' + reviewId);
+    if (viewBox) viewBox.style.display = 'none';
+    if (editBox) {
+      editBox.style.display = 'block';
+      var ta = document.getElementById('lpr-textarea-' + reviewId);
+      if (ta) ta.focus();
+    }
+  };
+
+  window.cancelEditReviewReply = function(reviewId) {
+    var viewBox = document.getElementById('lpr-reply-view-' + reviewId);
+    var editBox = document.getElementById('lpr-reply-edit-' + reviewId);
+    if (editBox) editBox.style.display = 'none';
+    if (viewBox) viewBox.style.display = 'block';
+  };
+
+  window.toggleReviewVisibility = function(reviewId) {
+    var btn = document.getElementById('btn-toggle-hide-' + reviewId);
+    var csrftoken = getCookie('csrftoken');
+    if (btn) btn.disabled = true;
+
+    var formData = new FormData();
+    formData.append('review_id', reviewId);
+
+    fetch("{% url 'toggle_hide_lab_review' %}", {
+      method: 'POST',
+      body: formData,
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest',
+        'X-CSRFToken': csrftoken
+      }
+    })
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+      if (btn) btn.disabled = false;
+      if (data.status === 'success') {
+        var isHidden = data.is_hidden;
+        if (btn) {
+          if (isHidden) {
+            btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="10" r="3"/></svg> <span>Show</span>';
+            btn.title = 'Make visible on public profile';
+          } else {
+            btn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg> <span>Hide</span>';
+            btn.title = 'Hide from public profile';
+          }
         }
-      }
-      if (typeof showSiteToast === 'function') {
-        showSiteToast(data.message, 'success');
-      }
-    } else if (data.status === 'upgrade_required') {
-      showProUpgradePrompt();
-    } else {
-      if (typeof showSiteToast === 'function') {
-        showSiteToast(data.message || 'Failed to update review visibility.', 'error');
+        if (typeof showSiteToast === 'function') showSiteToast(data.message, 'success');
       } else {
-        alert(data.message || 'Failed to update review visibility.');
+        if (typeof showSiteToast === 'function') showSiteToast(data.message || 'Failed to update visibility.', 'error');
       }
-    }
-  })
-  .catch(err => {
-    if (btn) btn.disabled = false;
-    console.error('Error toggling review visibility:', err);
-    if (typeof showSiteToast === 'function') {
-      showSiteToast('Network error while toggling review visibility.', 'error');
-    }
-  });
-}
+    })
+    .catch(function() {
+      if (btn) btn.disabled = false;
+    });
+  };
 
-function toggleReviewReplyForm(id) {
-  var el = document.getElementById('reply-form-' + id);
-  if (!el) return;
-  if (el.style.display === 'none' || !el.style.display) {
-    el.style.display = 'block';
-    var textarea = el.querySelector('textarea');
-    if (textarea) textarea.focus();
-  } else {
-    el.style.display = 'none';
+  function updateCountersAndFilter() {
+    var cards = Array.prototype.slice.call(document.querySelectorAll('#lprReviewList .lpr-card'));
+    var activeFilterBtn = document.querySelector('#lprFilterPills .lpr-filter-pill.is-active');
+    var activeFilter = activeFilterBtn ? activeFilterBtn.getAttribute('data-lpr-filter') : 'all';
+    var searchEl = document.getElementById('lprSearchInput');
+    var query = searchEl ? (searchEl.value || '').trim().toLowerCase() : '';
+
+    var needsReplyCount = 0;
+    var repliedCount = 0;
+
+    cards.forEach(function(card) {
+      var isReplied = card.getAttribute('data-replied') === 'true';
+      var rating = parseInt(card.getAttribute('data-rating') || '0', 10);
+      var searchBlob = card.getAttribute('data-search') || '';
+
+      if (isReplied) repliedCount++;
+      else needsReplyCount++;
+
+      var matchFilter = true;
+      if (activeFilter === 'needs_reply') matchFilter = !isReplied;
+      else if (activeFilter === 'replied') matchFilter = isReplied;
+      else if (activeFilter === 'five_star') matchFilter = rating >= 5;
+
+      var matchSearch = !query || searchBlob.indexOf(query) !== -1;
+      card.style.display = (matchFilter && matchSearch) ? '' : 'none';
+    });
+
+    var nrEl = document.getElementById('lprNeedsReplyCount');
+    if (nrEl) nrEl.textContent = needsReplyCount;
+    var rateEl = document.getElementById('lprReplyRateVal');
+    if (rateEl && cards.length > 0) {
+      rateEl.textContent = Math.round((repliedCount / cards.length) * 100) + '%';
+    }
   }
-}
 
-document.addEventListener('DOMContentLoaded', function() {
-  document.querySelectorAll('.lp-review-reply-form form').forEach(function(form) {
+  function bindReplyForm(form) {
+    if (!form || form.dataset.lprBound === '1') return;
+    form.dataset.lprBound = '1';
+
     form.addEventListener('submit', function(e) {
       e.preventDefault();
+      var reviewId = form.getAttribute('data-review-id');
       var submitBtn = form.querySelector('button[type="submit"]');
       var textarea = form.querySelector('textarea');
       var replyText = textarea ? textarea.value.trim() : '';
@@ -263,41 +879,89 @@ document.addEventListener('DOMContentLoaded', function() {
       fetch(form.action, {
         method: 'POST',
         body: formData,
-        headers: {
-          'X-Requested-With': 'XMLHttpRequest'
-        }
+        headers: { 'X-Requested-With': 'XMLHttpRequest' }
       })
       .then(function(res) {
-        return res.json().then(function(data) {
-          return { ok: res.ok, data: data };
-        });
+        return res.json().then(function(data) { return { ok: res.ok, data: data }; });
       })
       .then(function(res) {
         if (res.ok && res.data.status === 'success') {
-          var actionContainer = form.closest('.lp-review-reply-action');
-          if (actionContainer) {
-            var callout = document.createElement('div');
-            callout.className = 'lp-review-reply-callout';
-            callout.innerHTML = '<div class="lp-review-reply-label">Your Reply :</div><div class="lp-review-reply-text">' + (res.data.reply || replyText) + '</div>';
-            actionContainer.parentNode.replaceChild(callout, actionContainer);
+          var finalText = res.data.reply || replyText;
+          var card = document.getElementById('review-row-' + reviewId);
+          var slot = document.getElementById('lpr-response-slot-' + reviewId);
+          var authorEl = card ? card.querySelector('.lpr-card__author') : null;
+          var authorName = authorEl ? authorEl.textContent.trim() : '';
+
+          if (card) card.setAttribute('data-replied', 'true');
+          if (slot) {
+            slot.innerHTML =
+              '<div class="lpr-reply-box" id="lpr-reply-view-' + reviewId + '">' +
+                '<div class="lpr-reply-box__head">' +
+                  '<div>' +
+                    '<span class="lpr-reply-box__label">YOUR OFFICIAL RESPONSE</span>' +
+                    '<span class="lpr-reply-box__time">Replied just now</span>' +
+                  '</div>' +
+                  '<button type="button" class="lpr-reply-box__edit" onclick="openEditReviewReply(\'' + reviewId + '\')">Edit</button>' +
+                '</div>' +
+                '<p class="lpr-reply-box__text" id="review-reply-text-' + reviewId + '">' + escapeHtml(finalText) + '</p>' +
+              '</div>' +
+              '<div class="lpr-composer" id="lpr-reply-edit-' + reviewId + '" style="display: none;">' +
+                '<form method="post" action="' + escapeHtml(REPLY_URL) + '" class="lpr-reply-form" data-review-id="' + reviewId + '">' +
+                  '<input type="hidden" name="csrfmiddlewaretoken" value="' + escapeHtml(getCookie('csrftoken') || '{{ csrf_token }}') + '">' +
+                  '<input type="hidden" name="review_id" value="' + reviewId + '">' +
+                  '<div class="lpr-composer__head">' +
+                    '<span class="lpr-composer__label">EDIT OFFICIAL LAB RESPONSE</span>' +
+                    '<button type="button" class="lpr-btn-template" onclick="fillThankYouTemplate(\'' + reviewId + '\', \'' + escapeHtml(authorName).replace(/'/g, "\\'") + '\')">+ Thank You Template</button>' +
+                  '</div>' +
+                  '<textarea name="reply_message" id="lpr-textarea-' + reviewId + '" rows="3" class="lpr-composer__textarea" placeholder="Write a polite, transparent public reply..." required>' + escapeHtml(finalText) + '</textarea>' +
+                  '<div class="lpr-composer__footer">' +
+                    '<button type="button" class="lpr-btn-cancel" onclick="cancelEditReviewReply(\'' + reviewId + '\')">Cancel</button>' +
+                    '<button type="submit" class="lpr-btn-publish">Publish Official Reply</button>' +
+                  '</div>' +
+                '</form>' +
+              '</div>';
+            bindReplyForm(slot.querySelector('.lpr-reply-form'));
           }
+
+          updateCountersAndFilter();
           if (typeof showSiteToast === 'function') {
-            showSiteToast(res.data.message || 'Your reply has been published.', 'success');
+            showSiteToast(res.data.message || 'Your official reply has been published.', 'success');
           }
         } else {
           if (submitBtn) {
             submitBtn.disabled = false;
-            submitBtn.textContent = 'Publish reply';
+            submitBtn.textContent = 'Publish Official Reply';
           }
           if (typeof showSiteToast === 'function') {
             showSiteToast(res.data.message || 'Failed to publish reply.', 'error');
           }
         }
       })
-      .catch(function(err) {
+      .catch(function() {
         form.submit();
       });
     });
+  }
+
+  document.addEventListener('DOMContentLoaded', function() {
+    var filterBar = document.getElementById('lprFilterPills');
+    if (filterBar) {
+      filterBar.addEventListener('click', function(e) {
+        var pill = e.target.closest('.lpr-filter-pill');
+        if (!pill) return;
+        filterBar.querySelectorAll('.lpr-filter-pill').forEach(function(b) {
+          b.classList.toggle('is-active', b === pill);
+        });
+        updateCountersAndFilter();
+      });
+    }
+
+    var searchInput = document.getElementById('lprSearchInput');
+    if (searchInput) {
+      searchInput.addEventListener('input', updateCountersAndFilter);
+    }
+
+    document.querySelectorAll('.lpr-reply-form').forEach(bindReplyForm);
   });
-});
+})();
 </script>

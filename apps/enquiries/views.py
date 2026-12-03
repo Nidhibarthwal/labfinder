@@ -988,17 +988,24 @@ def get_leads_dashboard_context(request, current_branch):
 
 
 def get_reviews_dashboard_context(request, current_branch):
-    reviews = LabReview.objects.filter(
-        lab=current_branch, is_approved=True
-    ).prefetch_related("category_ratings__category").order_by("-created_at")
+    reviews = list(
+        LabReview.objects.filter(lab=current_branch, is_approved=True)
+        .select_related("user")
+        .prefetch_related("category_ratings__category")
+        .order_by("-created_at")
+    )
 
-    total_count = reviews.count()
+    total_count = len(reviews)
     overall_avg = (
-        reviews.aggregate(Avg("overall_rating"))["overall_rating__avg"] or 0.0
+        round(sum(float(r.overall_rating or 0) for r in reviews) / total_count, 1)
+        if total_count > 0
+        else 0.0
     )
 
     active_categories = ReviewCategory.objects.filter(is_active=True)
     category_averages = []
+    report_accuracy_avg = None
+    turnaround_avg = None
 
     for cat in active_categories:
         avg_score = (
@@ -1009,44 +1016,72 @@ def get_reviews_dashboard_context(request, current_branch):
             ).aggregate(Avg("rating"))["rating__avg"]
             or 0.0
         )
+        rounded_score = round(float(avg_score), 1)
         category_averages.append(
-            {"name": cat.name, "avg_score": round(avg_score, 1)}
+            {"name": cat.name, "avg_score": rounded_score}
         )
+        cat_lower = (cat.name or "").lower()
+        if report_accuracy_avg is None and any(k in cat_lower for k in ("accuracy", "report", "quality")):
+            report_accuracy_avg = rounded_score
+        if turnaround_avg is None and any(k in cat_lower for k in ("turnaround", "tat", "speed", "time")):
+            turnaround_avg = rounded_score
 
-    # Star distribution (5★ to 1★)
+    if report_accuracy_avg is None or report_accuracy_avg == 0.0:
+        report_accuracy_avg = overall_avg
+    if turnaround_avg is None or turnaround_avg == 0.0:
+        turnaround_avg = overall_avg
+
+    # Star distribution (always 5★ down to 1★)
+    counts = {5: 0, 4: 0, 3: 0, 2: 0, 1: 0}
+    replied_count = 0
+    needs_reply_count = 0
+    reply_durations_hours = []
+
+    for r in reviews:
+        r_val = max(1, min(5, int(round(float(r.overall_rating or 0)))))
+        counts[r_val] += 1
+        if r.lab_reply and r.lab_reply.strip():
+            replied_count += 1
+            if r.replied_at and r.created_at:
+                diff_hrs = max(0.1, (r.replied_at - r.created_at).total_seconds() / 3600.0)
+                reply_durations_hours.append(diff_hrs)
+        else:
+            needs_reply_count += 1
+
     star_breakdown = []
-    if total_count > 0:
-        counts = {5: 0, 4: 0, 3: 0, 2: 0, 1: 0}
-        for r in reviews:
-            r_val = int(round(float(r.overall_rating or 0)))
-            r_val = max(1, min(5, r_val))
-            counts[r_val] += 1
-        for s in [5, 4, 3, 2, 1]:
-            pct = round((counts[s] / total_count) * 100)
-            star_breakdown.append({
-                "stars": s,
-                "label": f"{s}★",
-                "count": counts[s],
-                "pct": pct,
-            })
-    # else:
-    #     # Default placeholder breakdown matching figma-screens/lab/Reviews.png
-    #     default_dist = [(5, 72), (4, 19), (3, 6), (2, 2), (1, 1)]
-    #     for s, pct in default_dist:
-    #         star_breakdown.append({
-    #             "stars": s,
-    #             "label": f"{s}★",
-    #             "count": 0,
-    #             "pct": pct,
-    #         })
+    for s in [5, 4, 3, 2, 1]:
+        pct = round((counts[s] / total_count) * 100) if total_count > 0 else 0
+        star_breakdown.append({
+            "stars": s,
+            "label": f"{s} ★",
+            "count": counts[s],
+            "pct": pct,
+        })
+
+    reply_rate_pct = round((replied_count / total_count) * 100) if total_count > 0 else 0
+    if reply_durations_hours:
+        avg_hrs = sum(reply_durations_hours) / len(reply_durations_hours)
+        if avg_hrs < 24:
+            avg_reply_hours_label = f"Avg reply in {avg_hrs:.1f} hrs"
+        else:
+            avg_reply_hours_label = f"Avg reply in {avg_hrs / 24.0:.1f} days"
+    else:
+        avg_reply_hours_label = "Reply within 48h to boost trust"
 
     can_hide_reviews = current_branch.can_hide_reviews if current_branch else False
 
     context = {
         "reviews": reviews,
         "total_count": total_count,
-        "display_count": total_count if total_count > 0 else 32,
-        "overall_avg": round(overall_avg, 1) if overall_avg > 0 else 4.7,
+        "display_count": total_count,
+        "overall_avg": f"{overall_avg:.1f}" if total_count > 0 else "0.0",
+        "report_accuracy_avg": f"{report_accuracy_avg:.1f}" if total_count > 0 else "0.0",
+        "turnaround_avg": f"{turnaround_avg:.1f}" if total_count > 0 else "0.0",
+        "replied_count": replied_count,
+        "needs_reply_count": needs_reply_count,
+        "five_star_count": counts[5],
+        "reply_rate_pct": reply_rate_pct,
+        "avg_reply_hours_label": avg_reply_hours_label,
         "category_averages": category_averages,
         "active_categories": active_categories,
         "star_breakdown": star_breakdown,
