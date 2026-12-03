@@ -351,3 +351,8 @@ WEBSITE_INTEL = {
     },
     'DEFAULT_TARGET_PAGE_TYPES': ['ABOUT', 'CONTACT', 'SERVICE', 'PRODUCT'],
 }
+
+# Razorpay Payment Gateway (configure RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in .env)
+RAZORPAY_KEY_ID = os.environ.get("RAZORPAY_KEY_ID", "").strip()
+RAZORPAY_KEY_SECRET = os.environ.get("RAZORPAY_KEY_SECRET", "").strip()
+

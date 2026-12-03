@@ -758,43 +758,143 @@ function closeAddonPurchaseModal() {
   var m = document.getElementById('addonPurchaseModal');
   if (m) m.setAttribute('hidden', 'true');
 }
+</script>
 
-// Plan purchase form submissions
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+// Plan & Add-on Razorpay Checkout helper
+function initiateRazorpayCheckout(form, itemType, finalizeUrl) {
+  var submitBtn = form.querySelector('button[type="submit"]');
+  var originalText = submitBtn ? submitBtn.textContent : '';
+
+  function resetBtn() {
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.textContent = originalText;
+    }
+  }
+
+  function submitFinalPurchase(paymentResponse) {
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Verifying Payment & Activating...';
+    }
+    var formData = new FormData(form);
+    if (paymentResponse) {
+      formData.append('razorpay_order_id', paymentResponse.razorpay_order_id || '');
+      formData.append('razorpay_payment_id', paymentResponse.razorpay_payment_id || '');
+      formData.append('razorpay_signature', paymentResponse.razorpay_signature || '');
+    }
+
+    fetch(finalizeUrl, {
+      method: 'POST',
+      headers: {
+        'X-Requested-With': 'XMLHttpRequest'
+      },
+      body: formData
+    })
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+      resetBtn();
+      if (data.status === 'success') {
+        alert('✓ ' + data.message);
+        window.location.reload();
+      } else {
+        alert('Error: ' + (data.message || 'Could not complete activation.'));
+      }
+    })
+    .catch(function() {
+      resetBtn();
+      alert('Network error while verifying payment. Please contact support if amount was deducted.');
+    });
+  }
+
+  if (submitBtn) {
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Initializing Razorpay...';
+  }
+
+  var csrfInput = form.querySelector('input[name="csrfmiddlewaretoken"]');
+  var orderFormData = new FormData();
+  orderFormData.append('csrfmiddlewaretoken', csrfInput ? csrfInput.value : '{{ csrf_token }}');
+  orderFormData.append('item_type', itemType);
+  if (itemType === 'addon') {
+    var addonCodeInput = form.querySelector('input[name="addon_code"]');
+    orderFormData.append('addon_code', addonCodeInput ? addonCodeInput.value : '');
+  } else {
+    var planSlugInput = form.querySelector('input[name="plan_slug"]');
+    orderFormData.append('plan_slug', planSlugInput ? planSlugInput.value : '');
+  }
+
+  fetch("{% url 'create-promotional-razorpay-order' %}", {
+    method: 'POST',
+    headers: {
+      'X-Requested-With': 'XMLHttpRequest'
+    },
+    body: orderFormData
+  })
+  .then(function(res) { return res.json(); })
+  .then(function(orderData) {
+    if (orderData.status === 'free') {
+      submitFinalPurchase(null);
+      return;
+    }
+    if (orderData.status !== 'success') {
+      resetBtn();
+      alert('Payment Error: ' + (orderData.message || 'Unable to create Razorpay order.'));
+      return;
+    }
+    if (typeof Razorpay === 'undefined') {
+      resetBtn();
+      alert('Razorpay Checkout SDK failed to load. Please check your internet connection and try again.');
+      return;
+    }
+
+    var options = {
+      key: orderData.key_id,
+      amount: orderData.amount,
+      currency: orderData.currency || 'INR',
+      name: orderData.name || 'LabFinder360',
+      description: orderData.description || 'Promotional Plan Upgrade',
+      order_id: orderData.order_id,
+      prefill: orderData.prefill || {},
+      theme: {
+        color: '#033931'
+      },
+      handler: function(response) {
+        submitFinalPurchase(response);
+      },
+      modal: {
+        ondismiss: function() {
+          resetBtn();
+        }
+      }
+    };
+
+    var rzp = new Razorpay(options);
+    rzp.on('payment.failed', function(response) {
+      resetBtn();
+      var reason = (response && response.error && response.error.description)
+        ? response.error.description
+        : 'Payment failed. Please try again.';
+      alert('Payment Failed: ' + reason);
+    });
+    rzp.open();
+  })
+  .catch(function() {
+    resetBtn();
+    alert('Network error while connecting to Razorpay. Please try again.');
+  });
+}
+
+// Plan & Add-on purchase form submissions via Razorpay
 document.addEventListener('DOMContentLoaded', function() {
   ['growthPurchaseForm', 'proPurchaseForm'].forEach(function(formId) {
     var form = document.getElementById(formId);
     if (!form) return;
     form.addEventListener('submit', function(e) {
       e.preventDefault();
-      var submitBtn = form.querySelector('button[type="submit"]');
-      var originalText = submitBtn.textContent;
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Processing Application & Payment...';
-
-      var formData = new FormData(form);
-      fetch("{% url 'purchase-promotional-plan' %}", {
-        method: 'POST',
-        headers: {
-          'X-Requested-With': 'XMLHttpRequest'
-        },
-        body: formData
-      })
-      .then(function(res) { return res.json(); })
-      .then(function(data) {
-        submitBtn.disabled = false;
-        submitBtn.textContent = originalText;
-        if (data.status === 'success') {
-          alert('✓ ' + data.message);
-          window.location.reload();
-        } else {
-          alert('Error: ' + (data.message || 'Could not complete application.'));
-        }
-      })
-      .catch(function(err) {
-        submitBtn.disabled = false;
-        submitBtn.textContent = originalText;
-        alert('Network error while processing application. Please try again.');
-      });
+      initiateRazorpayCheckout(form, 'plan', "{% url 'purchase-promotional-plan' %}");
     });
   });
 
@@ -802,35 +902,7 @@ document.addEventListener('DOMContentLoaded', function() {
   if (addonForm) {
     addonForm.addEventListener('submit', function(e) {
       e.preventDefault();
-      var submitBtn = addonForm.querySelector('button[type="submit"]');
-      var originalText = submitBtn.textContent;
-      submitBtn.disabled = true;
-      submitBtn.textContent = 'Activating Add-on...';
-
-      var formData = new FormData(addonForm);
-      fetch("{% url 'purchase-promotional-addon' %}", {
-        method: 'POST',
-        headers: {
-          'X-Requested-With': 'XMLHttpRequest'
-        },
-        body: formData
-      })
-      .then(function(res) { return res.json(); })
-      .then(function(data) {
-        submitBtn.disabled = false;
-        submitBtn.textContent = originalText;
-        if (data.status === 'success') {
-          alert('✓ ' + data.message);
-          window.location.reload();
-        } else {
-          alert('Error: ' + (data.message || 'Could not purchase add-on.'));
-        }
-      })
-      .catch(function(err) {
-        submitBtn.disabled = false;
-        submitBtn.textContent = originalText;
-        alert('Network error while processing add-on. Please try again.');
-      });
+      initiateRazorpayCheckout(addonForm, 'addon', "{% url 'purchase-promotional-addon' %}");
     });
   }
 });

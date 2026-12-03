@@ -1,5 +1,9 @@
+import hashlib
+import hmac
 import uuid
+from decimal import Decimal
 from pathlib import Path
+import requests
 from django.conf import settings
 from django.http import FileResponse, JsonResponse, Http404, HttpResponsePermanentRedirect
 from django.utils import timezone
@@ -287,6 +291,173 @@ class LabDetailView(View):
         return render(request, "labs/lab-detail.html", context=context)
 
 
+def _get_razorpay_credentials():
+    key_id = (getattr(settings, "RAZORPAY_KEY_ID", "") or "").strip()
+    key_secret = (getattr(settings, "RAZORPAY_KEY_SECRET", "") or "").strip()
+    return key_id, key_secret
+
+
+def _create_razorpay_order(amount_inr, receipt: str, notes: dict = None) -> dict:
+    key_id, key_secret = _get_razorpay_credentials()
+    if not key_id or not key_secret:
+        raise ValueError(
+            "Razorpay payment gateway is not configured yet. Please set RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET in .env."
+        )
+
+    amount_paise = int((Decimal(str(amount_inr)) * Decimal("100")).quantize(Decimal("1")))
+    if amount_paise <= 0:
+        raise ValueError("Order amount must be greater than zero.")
+
+    payload = {
+        "amount": amount_paise,
+        "currency": "INR",
+        "receipt": str(receipt)[:40],
+        "payment_capture": 1,
+        "notes": notes or {},
+    }
+    resp = requests.post(
+        "https://api.razorpay.com/v1/orders",
+        auth=(key_id, key_secret),
+        json=payload,
+        timeout=15,
+    )
+    if resp.status_code not in (200, 201):
+        try:
+            err_msg = resp.json().get("error", {}).get("description") or resp.text
+        except Exception:
+            err_msg = resp.text
+        raise ValueError(f"Razorpay order creation failed: {err_msg}")
+
+    data = resp.json()
+    return {
+        "order_id": data["id"],
+        "amount": data["amount"],
+        "currency": data.get("currency", "INR"),
+        "key_id": key_id,
+    }
+
+
+def _verify_razorpay_payment(request, lab, item_type: str, item_code: str, expected_amount_inr):
+    """
+    Verifies Razorpay HMAC-SHA256 signature and ensures the payment matches
+    the pending session order for this lab & item.
+    Returns (payment_id, error_message).
+    """
+    order_id = (request.POST.get("razorpay_order_id") or "").strip()
+    payment_id = (request.POST.get("razorpay_payment_id") or "").strip()
+    signature = (request.POST.get("razorpay_signature") or "").strip()
+
+    if not (order_id and payment_id and signature):
+        return None, "Payment verification failed: missing Razorpay payment details."
+
+    key_id, key_secret = _get_razorpay_credentials()
+    if not key_id or not key_secret:
+        return None, "Razorpay payment gateway is not configured on the server."
+
+    pending = request.session.get("pending_razorpay_order") or {}
+    expected_paise = int((Decimal(str(expected_amount_inr)) * Decimal("100")).quantize(Decimal("1")))
+    if (
+        pending.get("order_id") != order_id
+        or pending.get("lab_id") != str(lab.pk)
+        or pending.get("item_type") != item_type
+        or pending.get("item_code") != item_code
+        or int(pending.get("amount_paise") or 0) != expected_paise
+    ):
+        return None, "Payment order mismatch or expired session. Please retry payment."
+
+    expected_sig = hmac.new(
+        key_secret.encode("utf-8"),
+        f"{order_id}|{payment_id}".encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+
+    if not hmac.compare_digest(expected_sig, signature):
+        return None, "Invalid Razorpay payment signature."
+
+    return payment_id, None
+
+
+class CreateRazorpayOrderView(View):
+    """
+    Creates a server-side Razorpay Order for a Promotional Plan (Growth / Pro)
+    or a Promotional Add-on, returning order details for Razorpay Checkout.js.
+    """
+    def post(self, request, *args, **kwargs):
+        if not request.user.is_authenticated:
+            return JsonResponse({"status": "error", "message": "Please log in to continue."}, status=401)
+
+        from apps.accounts.views import get_current_branch
+        lab = get_current_branch(request)
+        if not lab:
+            lab = Branch.objects.filter(user=request.user).first()
+            if not lab and request.user.email:
+                lab = Branch.objects.filter(contact_email__iexact=request.user.email).first()
+        if not lab:
+            return JsonResponse({"status": "error", "message": "Laboratory profile not found for this account."}, status=404)
+
+        item_type = (request.POST.get("item_type") or "plan").strip().lower()
+        if item_type == "addon":
+            addon_code = (request.POST.get("addon_code") or "").strip()
+            if not addon_code:
+                return JsonResponse({"status": "error", "message": "Add-on code is required."}, status=400)
+            addon = get_object_or_404(PromotionalAddon, code=addon_code, is_active=True)
+            amount_inr = addon.base_price
+            item_code = addon.code
+            description = f"{addon.name} ({addon.duration_days} Days)"
+            receipt = f"addon_{str(lab.pk)[:8]}_{int(timezone.now().timestamp())}"
+        else:
+            item_type = "plan"
+            plan_slug = (request.POST.get("plan_slug") or "").strip()
+            if not plan_slug:
+                return JsonResponse({"status": "error", "message": "Promotional plan slug is required."}, status=400)
+            plan = get_object_or_404(PromotionalPlan, slug=plan_slug, is_active=True)
+            amount_inr = plan.base_price
+            item_code = plan.slug
+            description = f"{plan.name} ({plan.billing_period_days} Days)"
+            receipt = f"plan_{str(lab.pk)[:8]}_{int(timezone.now().timestamp())}"
+
+        if Decimal(str(amount_inr)) <= 0:
+            return JsonResponse({"status": "free", "message": "No payment required for free plan."})
+
+        try:
+            order_info = _create_razorpay_order(
+                amount_inr=amount_inr,
+                receipt=receipt,
+                notes={
+                    "lab_id": str(lab.pk),
+                    "lab_name": (lab.lab_name or "")[:80],
+                    "item_type": item_type,
+                    "item_code": item_code,
+                },
+            )
+        except Exception as exc:
+            return JsonResponse({"status": "error", "message": str(exc)}, status=400)
+
+        request.session["pending_razorpay_order"] = {
+            "order_id": order_info["order_id"],
+            "lab_id": str(lab.pk),
+            "item_type": item_type,
+            "item_code": item_code,
+            "amount_paise": order_info["amount"],
+        }
+        request.session.modified = True
+
+        return JsonResponse({
+            "status": "success",
+            "key_id": order_info["key_id"],
+            "order_id": order_info["order_id"],
+            "amount": order_info["amount"],
+            "currency": order_info["currency"],
+            "name": "LabFinder360",
+            "description": description,
+            "prefill": {
+                "name": lab.lab_name or request.user.get_full_name() or "",
+                "email": lab.contact_email or request.user.email or "",
+                "contact": lab.contact_mobile or "",
+            },
+        })
+
+
 class PurchasePromotionalPlanView(View):
     """
     Handles purchase and verification application for Promotional Plans:
@@ -314,6 +485,14 @@ class PurchasePromotionalPlanView(View):
 
         plan = get_object_or_404(PromotionalPlan, slug=plan_slug, is_active=True)
 
+        payment_ref = None
+        if Decimal(str(plan.base_price)) > 0:
+            payment_ref, err = _verify_razorpay_payment(
+                request, lab=lab, item_type="plan", item_code=plan.slug, expected_amount_inr=plan.base_price
+            )
+            if err:
+                return JsonResponse({"status": "error", "message": err}, status=400)
+
         # Create or update subscription
         subscription = LabPlanSubscription(
             lab=lab,
@@ -321,6 +500,7 @@ class PurchasePromotionalPlanView(View):
             amount=plan.base_price,
             status='submitted',
             payment_status='paid',
+            payment_reference=payment_ref,
         )
 
         # 1. Growth Plan fields
@@ -381,6 +561,7 @@ class PurchasePromotionalPlanView(View):
         # Activate the subscription
         subscription.save()
         subscription.activate_subscription()
+        request.session.pop("pending_razorpay_order", None)
 
         # Save Carousel Banners for Pro Plan (up to 3)
         if plan.slug == 'pro':
@@ -427,6 +608,14 @@ class PurchasePromotionalAddonView(View):
         addon_code = request.POST.get("addon_code", "").strip()
         addon = get_object_or_404(PromotionalAddon, code=addon_code, is_active=True)
 
+        payment_ref = None
+        if Decimal(str(addon.base_price)) > 0:
+            payment_ref, err = _verify_razorpay_payment(
+                request, lab=lab, item_type="addon", item_code=addon.code, expected_amount_inr=addon.base_price
+            )
+            if err:
+                return JsonResponse({"status": "error", "message": err}, status=400)
+
         target_cat_id = request.POST.get("target_category_id")
         target_category = Category.objects.filter(pk=target_cat_id).first() if target_cat_id else None
 
@@ -444,8 +633,10 @@ class PurchasePromotionalAddonView(View):
             price_paid=addon.base_price,
             status='active',
             starts_at=now,
-            expires_at=now + timezone.timedelta(days=addon.duration_days)
+            expires_at=now + timezone.timedelta(days=addon.duration_days),
+            payment_reference=payment_ref,
         )
+        request.session.pop("pending_razorpay_order", None)
         if 'banner_image' in request.FILES:
             purchase.banner_image = request.FILES['banner_image']
             purchase.save(update_fields=['banner_image'])
