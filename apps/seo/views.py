@@ -365,6 +365,16 @@ def seo_landing_page_view(request, slug):
     tier_limit = get_top_count_tier(page.lab_count) or 10
     top_labs = list(labs_qs[:tier_limit])
 
+    # Record real search impressions for labs shown on this SEO ranking page
+    from apps.labs.analytics import record_search_impressions
+    record_search_impressions(
+        request,
+        top_labs,
+        query=page.h1_heading or f"{page.display_category} labs in {city}",
+        channel="category_city",
+        buyer_city=city,
+    )
+
     # Top 3 labs of the same location (city), ranked by verified rating & review count
     location_top_labs = list(
         Branch.objects.filter(lab_city__iexact=city, is_active=True)

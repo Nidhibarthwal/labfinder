@@ -554,6 +554,10 @@ class ProductSearchView(View):
         # Call common search function
         labs, _ac_items = search_labs_by_product(q)
 
+        # Record real search impressions for displayed labs
+        from apps.labs.analytics import record_search_impressions
+        record_search_impressions(request, labs, query=q, channel="ai_search")
+
         # Dynamic filter facet counts
         filter_facets = _compute_filter_facets(labs)
 
@@ -608,6 +612,10 @@ class LabSearchView(View):
         labs, _ac_items = search_labs_by_name(
             q, limit=24, subcategory_id=subcat_id, category_id=cat_id
         )
+
+        # Record real search impressions for displayed labs
+        from apps.labs.analytics import record_search_impressions
+        record_search_impressions(request, labs, query=q, channel="ai_search")
 
         # Dynamic filter facet counts
         filter_facets = _compute_filter_facets(labs)

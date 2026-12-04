@@ -1039,6 +1039,47 @@ document.addEventListener('DOMContentLoaded', function() {
     if (window.LabRealtime) {
         window.LabRealtime.init({ branchId: '{{ branch.id }}' });
     }
+
+    // Real buyer analytics beacons (scope_click, quote_open, engagement)
+    var trackUrl = "{% url 'track-lab-analytics' %}";
+    var labId = "{{ branch.id }}";
+    var pageEnteredAt = Date.now();
+    var engagementSent = false;
+
+    function sendAnalytics(eventType, extra) {
+        var payload = Object.assign({ lab_id: labId, event_type: eventType }, extra || {});
+        var blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+        if (navigator.sendBeacon) {
+            navigator.sendBeacon(trackUrl, blob);
+        } else {
+            fetch(trackUrl, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload), keepalive: true }).catch(function() {});
+        }
+    }
+
+    document.addEventListener('click', function(e) {
+        var link = e.target.closest('a, button');
+        if (!link) return;
+        var href = (link.getAttribute('href') || '').toLowerCase();
+        var text = (link.textContent || '').toLowerCase();
+        if (href.indexOf('enquiry') !== -1 || href.indexOf('tel:') === 0 || href.indexOf('wa.me') !== -1 || text.indexOf('request quote') !== -1 || text.indexOf('get quote') !== -1) {
+            sendAnalytics('quote_open');
+        } else if (link.closest('#testsPricingTableBody, #testsPricingTabs, .lp-accred-card, .lp-scope-row') || text.indexOf('certificate') !== -1 || text.indexOf('accreditation') !== -1) {
+            sendAnalytics('scope_click');
+        }
+    });
+
+    function flushEngagement() {
+        if (engagementSent) return;
+        var secs = Math.round((Date.now() - pageEnteredAt) / 1000);
+        if (secs >= 2 && secs <= 3600) {
+            engagementSent = true;
+            sendAnalytics('engagement', { duration_seconds: secs });
+        }
+    }
+    window.addEventListener('pagehide', flushEngagement);
+    document.addEventListener('visibilitychange', function() {
+        if (document.visibilityState === 'hidden') flushEngagement();
+    });
 });
 </script>
 {% endif %}

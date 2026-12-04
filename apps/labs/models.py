@@ -2206,3 +2206,51 @@ class LabAddonPurchase(Trackable):
 
     def __str__(self):
         return f"{self.lab.lab_name} - {self.addon.name} ({self.status})"
+
+
+class LabAnalyticsEvent(models.Model):
+    """
+    Tracks real buyer interactions with a laboratory profile and search results
+    for the Lab Dashboard Analytics tab (both Free and Paid tiers).
+    """
+    EVENT_TYPE_CHOICES = (
+        ('search_impression', 'Search Impression'),
+        ('profile_view', 'Profile View'),
+        ('scope_click', 'Scope / Certificate Click'),
+        ('quote_open', 'Opened Quote / Contact'),
+        ('engagement', 'Profile Engagement Duration'),
+    )
+    CHANNEL_CHOICES = (
+        ('ai_search', 'AI Easy Search Match'),
+        ('category_city', 'Category & City Rankings'),
+        ('direct_google', 'Google / Direct Profile Link'),
+        ('multi_lab', 'Multi-Lab Quote Comparison'),
+    )
+
+    id = models.BigAutoField(primary_key=True)
+    lab = models.ForeignKey(
+        Branch,
+        on_delete=models.CASCADE,
+        related_name='analytics_events',
+        db_index=True,
+    )
+    event_type = models.CharField(max_length=30, choices=EVENT_TYPE_CHOICES, db_index=True)
+    session_key = models.CharField(max_length=64, blank=True, default='', db_index=True)
+    search_query = models.CharField(max_length=255, blank=True, default='', db_index=True)
+    rank_position = models.PositiveSmallIntegerField(null=True, blank=True)
+    channel = models.CharField(max_length=30, choices=CHANNEL_CHOICES, blank=True, default='direct_google', db_index=True)
+    buyer_city = models.CharField(max_length=120, blank=True, default='', db_index=True)
+    duration_seconds = models.PositiveIntegerField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True, db_index=True)
+
+    class Meta:
+        verbose_name = 'Lab Analytics Event'
+        verbose_name_plural = 'Lab Analytics Events'
+        ordering = ['-created_at']
+        indexes = [
+            models.Index(fields=['lab', 'event_type', '-created_at']),
+            models.Index(fields=['lab', 'channel', '-created_at']),
+        ]
+
+    def __str__(self):
+        return f"{self.lab_id} · {self.event_type} ({self.created_at:%Y-%m-%d})"

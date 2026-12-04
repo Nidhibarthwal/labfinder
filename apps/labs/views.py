@@ -4,6 +4,8 @@ import uuid
 from decimal import Decimal
 from pathlib import Path
 import requests
+from django.utils.decorators import method_decorator
+from django.views.decorators.csrf import csrf_exempt
 from django.conf import settings
 from django.http import FileResponse, JsonResponse, Http404, HttpResponsePermanentRedirect
 from django.utils import timezone
@@ -288,7 +290,71 @@ class LabDetailView(View):
             "response_rate": response_rate,
         }
 
+        # Record real profile_view analytics event (non-blocking)
+        from apps.labs.analytics import record_profile_view
+        record_profile_view(request, branch)
+
         return render(request, "labs/lab-detail.html", context=context)
+
+
+@method_decorator(csrf_exempt, name="dispatch")
+class TrackLabAnalyticsEventView(View):
+    """
+    Lightweight POST beacon endpoint for client-side lab profile analytics:
+    - scope_click (clicking a test scope / accreditation / certificate)
+    - quote_open (clicking Request Quote / Call / WhatsApp CTA)
+    - engagement (time spent on profile sent via navigator.sendBeacon on pagehide)
+    """
+    def post(self, request, *args, **kwargs):
+        import json
+        from apps.labs.models import LabAnalyticsEvent
+        from apps.labs.analytics import _ensure_session_key, _detect_channel_and_query, _detect_buyer_city
+
+        payload = {}
+        if request.content_type and "application/json" in request.content_type:
+            try:
+                payload = json.loads(request.body.decode("utf-8") or "{}")
+            except Exception:
+                payload = {}
+        else:
+            payload = request.POST
+
+        lab_id = (payload.get("lab_id") or "").strip()
+        event_type = (payload.get("event_type") or "").strip()
+        if not lab_id or event_type not in ("scope_click", "quote_open", "engagement"):
+            return JsonResponse({"status": "ignored"}, status=200)
+
+        branch = Branch.objects.filter(pk=lab_id).first()
+        if not branch:
+            return JsonResponse({"status": "ignored"}, status=200)
+
+        # Ignore self-views by the lab owner
+        if request.user.is_authenticated and getattr(request.user, "lab_user", None) == branch:
+            return JsonResponse({"status": "ignored"}, status=200)
+
+        duration = None
+        if event_type == "engagement":
+            try:
+                d_val = int(payload.get("duration_seconds") or 0)
+                if 1 <= d_val <= 3600:
+                    duration = d_val
+                else:
+                    return JsonResponse({"status": "ignored"}, status=200)
+            except (TypeError, ValueError):
+                return JsonResponse({"status": "ignored"}, status=200)
+
+        channel, query = _detect_channel_and_query(request)
+        buyer_city = _detect_buyer_city(request, fallback_city=branch.lab_city or "")
+        LabAnalyticsEvent.objects.create(
+            lab=branch,
+            event_type=event_type,
+            session_key=_ensure_session_key(request),
+            search_query=query,
+            channel=channel,
+            buyer_city=buyer_city,
+            duration_seconds=duration,
+        )
+        return JsonResponse({"status": "ok"})
 
 
 def _get_razorpay_credentials():

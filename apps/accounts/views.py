@@ -2259,6 +2259,16 @@ class DashboardView(View):
                 PromotionalAddon.objects.filter(is_active=True).order_by("sort_order", "base_price")
             )
 
+            # Lab Analytics context (dynamic from LabAnalyticsEvent + Enquiry/LabLead)
+            analytics_ctx = {}
+            if tab == "analytics":
+                from apps.labs.analytics import get_lab_analytics_context
+                try:
+                    days_param = int(request.GET.get("days", 30))
+                except (TypeError, ValueError):
+                    days_param = 30
+                analytics_ctx = get_lab_analytics_context(current_branch, days=days_param)
+
             context = {
                 "email": email,
                 "branch": current_branch,
@@ -2277,9 +2287,20 @@ class DashboardView(View):
                 "overall_avg": reviews_ctx.get("overall_avg"),
                 "total_count": reviews_ctx.get("total_count"),
                 "display_count": reviews_ctx.get("display_count") or reviews_ctx.get("total_count"),
+                "report_accuracy_avg": reviews_ctx.get("report_accuracy_avg"),
+                "turnaround_avg": reviews_ctx.get("turnaround_avg"),
+                "replied_count": reviews_ctx.get("replied_count", 0),
+                "needs_reply_count": reviews_ctx.get("needs_reply_count", 0),
+                "five_star_count": reviews_ctx.get("five_star_count", 0),
+                "reply_rate_pct": reviews_ctx.get("reply_rate_pct", 0),
+                "avg_reply_hours_label": reviews_ctx.get("avg_reply_hours_label"),
                 "category_averages": reviews_ctx.get("category_averages"),
                 "star_breakdown": reviews_ctx.get("star_breakdown") or [],
                 "can_hide_reviews": reviews_ctx.get("can_hide_reviews", False) or (current_branch.can_hide_reviews if current_branch else False),
+                "is_paid_analytics": analytics_ctx.get("is_paid_analytics", False),
+                "analytics_plan_tier": analytics_ctx.get("analytics_plan_tier", "basic"),
+                "analytics_days": analytics_ctx.get("analytics_days", 30),
+                "analytics": analytics_ctx.get("analytics") or {},
                 "accreditation": (
                     Accreditation.objects.filter(lab=current_branch, active=True)
                     .select_related("accred")
