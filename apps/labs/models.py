@@ -2254,3 +2254,75 @@ class LabAnalyticsEvent(models.Model):
 
     def __str__(self):
         return f"{self.lab_id} · {self.event_type} ({self.created_at:%Y-%m-%d})"
+
+
+class LabTrustedCustomer(models.Model):
+    """
+    Institutional clients, regulatory bodies, and partner logos showcased
+    under the "Trusted Customers" tab of a laboratory's profile.
+    """
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    lab = models.ForeignKey(
+        Branch,
+        on_delete=models.CASCADE,
+        related_name='trusted_customers',
+        db_index=True,
+    )
+    organization_name = models.CharField(max_length=255)
+    note = models.CharField(max_length=255, blank=True, default='')
+    logo = models.FileField(
+        upload_to='labs/customers/logos/',
+        blank=True,
+        null=True,
+        validators=[FileExtensionValidator(allowed_extensions=['png', 'jpg', 'jpeg', 'svg', 'webp'])],
+    )
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Lab Trusted Customer'
+        verbose_name_plural = 'Lab Trusted Customers'
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.organization_name} ({self.lab_id})"
+
+
+class LabAwardRecognition(models.Model):
+    """
+    Quality awards, proficiency milestones, and industry recognitions
+    displayed under "Awards & Recognition" on a laboratory's profile.
+    """
+    CATEGORY_CHOICES = (
+        ('QUALITY EXCELLENCE', 'Quality Excellence'),
+        ('INDUSTRY HONOR', 'Industry Honor'),
+        ('PROFICIENCY MILESTONE', 'Proficiency Milestone'),
+        ('GOVERNMENT RECOGNITION', 'Government Recognition'),
+        ('ACCREDITATION MILESTONE', 'Accreditation Milestone'),
+        ('OTHER', 'Other Recognition'),
+    )
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    lab = models.ForeignKey(
+        Branch,
+        on_delete=models.CASCADE,
+        related_name='awards_recognitions',
+        db_index=True,
+    )
+    category = models.CharField(max_length=60, choices=CATEGORY_CHOICES, default='QUALITY EXCELLENCE')
+    awarded_year = models.PositiveSmallIntegerField(blank=True, null=True)
+    title = models.CharField(max_length=255)
+    issuing_body = models.CharField(max_length=255, blank=True, default='')
+    description = models.TextField(blank=True, default='')
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = 'Lab Award & Recognition'
+        verbose_name_plural = 'Lab Awards & Recognitions'
+        ordering = ['-awarded_year', '-created_at']
+
+    def __str__(self):
+        return f"{self.title} ({self.awarded_year or 'N/A'})"

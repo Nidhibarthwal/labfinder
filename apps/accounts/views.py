@@ -2142,7 +2142,7 @@ class DashboardView(View):
             profile_pct = int(sum(1 for v in checks.values() if v) / 4 * 100)
             counts = leads_ctx.get("counts") or {}
             tab = request.GET.get("tab") or "dashboard"
-            if tab not in ("dashboard", "leads", "orders", "scope", "profile", "reviews", "analytics", "settings"):
+            if tab not in ("dashboard", "leads", "orders", "scope", "profile", "reviews", "analytics", "customers_awards", "settings"):
                 tab = "dashboard"
 
             all_disciplines = list(Discipline.objects.filter(is_active=True).order_by('order'))
@@ -2269,6 +2269,23 @@ class DashboardView(View):
                     days_param = 30
                 analytics_ctx = get_lab_analytics_context(current_branch, days=days_param)
 
+            # Customers & Awards context
+            trusted_customers = []
+            awards_recognitions = []
+            award_category_choices = []
+            customers_awards_subtab = request.GET.get("subtab") or "customers"
+            if customers_awards_subtab not in ("customers", "awards"):
+                customers_awards_subtab = "customers"
+            if tab == "customers_awards" and current_branch:
+                from apps.labs.models import LabTrustedCustomer, LabAwardRecognition
+                trusted_customers = list(
+                    LabTrustedCustomer.objects.filter(lab=current_branch, is_active=True).order_by("-created_at")
+                )
+                awards_recognitions = list(
+                    LabAwardRecognition.objects.filter(lab=current_branch, is_active=True).order_by("-awarded_year", "-created_at")
+                )
+                award_category_choices = list(LabAwardRecognition.CATEGORY_CHOICES)
+
             context = {
                 "email": email,
                 "branch": current_branch,
@@ -2301,6 +2318,10 @@ class DashboardView(View):
                 "analytics_plan_tier": analytics_ctx.get("analytics_plan_tier", "basic"),
                 "analytics_days": analytics_ctx.get("analytics_days", 30),
                 "analytics": analytics_ctx.get("analytics") or {},
+                "trusted_customers": trusted_customers,
+                "awards_recognitions": awards_recognitions,
+                "award_category_choices": award_category_choices,
+                "customers_awards_subtab": customers_awards_subtab,
                 "accreditation": (
                     Accreditation.objects.filter(lab=current_branch, active=True)
                     .select_related("accred")
@@ -2540,6 +2561,91 @@ class DashboardView(View):
         elif action == "delete_accreditation":
             accred_id = request.POST.get("accred_id")
             Accreditation.objects.filter(id=accred_id, lab=branch).delete()
+            return JsonResponse({"status": "success"})
+
+        # ── 8B. Trusted Customers & Partner Logos (Add / Edit / Delete) ──
+        elif action == "save_trusted_customer":
+            from apps.labs.models import LabTrustedCustomer
+            customer_id = (request.POST.get("customer_id") or "").strip()
+            org_name = (request.POST.get("organization_name") or "").strip()
+            note = (request.POST.get("note") or "").strip()
+            logo_file = request.FILES.get("logo")
+
+            if not org_name:
+                return JsonResponse({"status": "error", "message": "Organization / Client Name is required."}, status=400)
+
+            if logo_file and logo_file.size > 2 * 1024 * 1024:
+                return JsonResponse({"status": "error", "message": "Logo file must be 2MB or smaller."}, status=400)
+
+            if customer_id:
+                try:
+                    cust = LabTrustedCustomer.objects.get(id=customer_id, lab=branch)
+                except LabTrustedCustomer.DoesNotExist:
+                    return JsonResponse({"status": "error", "message": "Customer not found."}, status=404)
+            else:
+                cust = LabTrustedCustomer(lab=branch)
+
+            cust.organization_name = org_name
+            cust.note = note
+            cust.is_active = True
+            if logo_file:
+                cust.logo = logo_file
+            cust.save()
+            return JsonResponse({
+                "status": "success",
+                "customer_id": str(cust.id),
+                "logo_url": cust.logo.url if cust.logo else "",
+            })
+
+        elif action == "delete_trusted_customer":
+            from apps.labs.models import LabTrustedCustomer
+            customer_id = (request.POST.get("customer_id") or "").strip()
+            LabTrustedCustomer.objects.filter(id=customer_id, lab=branch).delete()
+            return JsonResponse({"status": "success"})
+
+        # ── 8C. Awards & Recognition (Add / Edit / Delete) ───────────────
+        elif action == "save_award_recognition":
+            from apps.labs.models import LabAwardRecognition
+            award_id = (request.POST.get("award_id") or "").strip()
+            title = (request.POST.get("title") or "").strip()
+            category = (request.POST.get("category") or "QUALITY EXCELLENCE").strip()
+            issuing_body = (request.POST.get("issuing_body") or "").strip()
+            description = (request.POST.get("description") or "").strip()
+            year_raw = (request.POST.get("awarded_year") or "").strip()
+
+            if not title:
+                return JsonResponse({"status": "error", "message": "Award title is required."}, status=400)
+
+            awarded_year = None
+            if year_raw:
+                try:
+                    yr = int(year_raw)
+                    if 1900 <= yr <= 2100:
+                        awarded_year = yr
+                except ValueError:
+                    return JsonResponse({"status": "error", "message": "Please enter a valid 4-digit year."}, status=400)
+
+            if award_id:
+                try:
+                    award = LabAwardRecognition.objects.get(id=award_id, lab=branch)
+                except LabAwardRecognition.DoesNotExist:
+                    return JsonResponse({"status": "error", "message": "Award not found."}, status=404)
+            else:
+                award = LabAwardRecognition(lab=branch)
+
+            award.title = title
+            award.category = category
+            award.issuing_body = issuing_body
+            award.description = description
+            award.awarded_year = awarded_year
+            award.is_active = True
+            award.save()
+            return JsonResponse({"status": "success", "award_id": str(award.id)})
+
+        elif action == "delete_award_recognition":
+            from apps.labs.models import LabAwardRecognition
+            award_id = (request.POST.get("award_id") or "").strip()
+            LabAwardRecognition.objects.filter(id=award_id, lab=branch).delete()
             return JsonResponse({"status": "success"})
 
         # ── 9. Facility Photos (Upload / Delete) ────────────────────────
